@@ -1,0 +1,6 @@
+{
+  "name": "한국 문화유산 메타버스 · K-Heritage 3D",
+  "description": "Walk through a 3D Korean cultural heritage world in Hanbok—exploring Deoksugung, Changdeokgung, Suwon Hwaseong, Gongsanseong, Mireuksaji, and Seongsan Ilchulbong with artifacts and interactive quizzes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

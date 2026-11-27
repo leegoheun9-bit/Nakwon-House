@@ -1,0 +1,1174 @@
+import React, { useState } from 'react';
+import {
+  ArrowRight,
+  Bus,
+  Check,
+  Compass,
+  Copy,
+  ExternalLink,
+  Images,
+  MapPin,
+  Phone,
+  Play,
+  Send,
+  Train,
+  Volume2,
+  Wifi,
+} from 'lucide-react';
+import { HERITAGE_SITES } from '../data/heritageSites';
+import {
+  KOREAN_PHRASES,
+  Lang,
+  NEIGHBORHOOD_SPOTS,
+  RouteCategory,
+  WALKING_ROUTES,
+} from '../data/nakwonGuideData';
+
+interface NakwonGuidePageProps {
+  lang: Lang;
+  onChangeLang: (lang: Lang) => void;
+  onLaunch3DTour: () => void;
+}
+
+interface ResilientImageProps {
+  src: string;
+  alt: string;
+  className?: string;
+  fallbackTitle: string;
+}
+
+const ResilientImage: React.FC<ResilientImageProps> = ({
+  src,
+  alt,
+  className = '',
+  fallbackTitle,
+}) => {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div
+        className={`flex flex-col items-center justify-center bg-[#EAE6DD] text-[#16191D] p-6 text-center ${className}`}
+      >
+        <Compass className="w-8 h-8 text-[#1E5C55] mb-2" />
+        <span className="text-sm font-medium">{fallbackTitle}</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+};
+
+export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
+  lang,
+  onChangeLang,
+  onLaunch3DTour,
+}) => {
+  const [routeFilter, setRouteFilter] = useState<RouteCategory>('all');
+  const [copiedTaxi, setCopiedTaxi] = useState(false);
+  const [copiedWifi, setCopiedWifi] = useState(false);
+  const [spokenPhrase, setSpokenPhrase] = useState<string | null>(null);
+
+  // Guest Concierge Form State
+  const [guestName, setGuestName] = useState('');
+  const [guestContact, setGuestContact] = useState('');
+  const [topic, setTopic] = useState('airport');
+  const [message, setMessage] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [formSubmitted, setFormSubmitted] = useState(false);
+
+  const isEn = lang === 'en';
+
+  const filteredRoutes =
+    routeFilter === 'all'
+      ? WALKING_ROUTES
+      : WALKING_ROUTES.filter((r) => r.category === routeFilter);
+
+  const taxiAddress =
+    '서울특별시 마포구 대흥역 1·2번 출구 인근 (공덕역 1정거장 · 낙원하우스)';
+
+  const airbnbPhotoTourUrl = isEn
+    ? 'https://www.airbnb.com/rooms/700154148870481690?modal=PHOTO_TOUR_SCROLLABLE'
+    : 'https://www.airbnb.co.kr/rooms/700154148870481690?modal=PHOTO_TOUR_SCROLLABLE';
+
+  const handleCopyTaxi = async () => {
+    try {
+      await navigator.clipboard.writeText(taxiAddress);
+      setCopiedTaxi(true);
+      window.setTimeout(() => setCopiedTaxi(false), 2200);
+    } catch {
+      setCopiedTaxi(true);
+      window.setTimeout(() => setCopiedTaxi(false), 2200);
+    }
+  };
+
+  const handleCopyWifi = async () => {
+    try {
+      await navigator.clipboard.writeText('NakwonGuest2026!');
+      setCopiedWifi(true);
+      window.setTimeout(() => setCopiedWifi(false), 2200);
+    } catch {
+      setCopiedWifi(true);
+      window.setTimeout(() => setCopiedWifi(false), 2200);
+    }
+  };
+
+  const handleSpeakKorean = (text: string) => {
+    setSpokenPhrase(text);
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = 0.88;
+      window.speechSynthesis.speak(utter);
+    }
+    window.setTimeout(() => setSpokenPhrase(null), 1600);
+  };
+
+  const handleSubmitConcierge = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!guestName.trim()) {
+      setFormError(isEn ? 'Please enter your name.' : '성함을 입력해 주세요.');
+      return;
+    }
+    if (!guestContact.trim() || (!guestContact.includes('@') && guestContact.trim().length < 6)) {
+      setFormError(
+        isEn
+          ? 'Please enter a valid email or WhatsApp contact.'
+          : '연락 가능한 이메일 또는 연락처를 입력해 주세요.',
+      );
+      return;
+    }
+    if (!message.trim()) {
+      setFormError(
+        isEn ? 'Please write a brief note for your host.' : '호스트에게 전달할 문의 내용을 적어주세요.',
+      );
+      return;
+    }
+    setFormError(null);
+    setFormSubmitted(true);
+  };
+
+  return (
+    <div id="top" className="min-h-screen bg-[#FAF9F6] text-[#16191D]">
+      {/* Top Bar Contract: Exactly 3 Zones separated by gap-8 */}
+      <header className="sticky top-0 z-30 bg-[#FAF9F6]/95 border-b border-[#16191D]/10">
+        <div className="max-w-[1200px] mx-auto px-6 py-4 flex items-center justify-between gap-8">
+          {/* Zone 1: Single clean wordmark */}
+          <a
+            href="#top"
+            className="text-lg font-display font-bold tracking-tight text-[#16191D] whitespace-nowrap shrink-0"
+          >
+            {isEn ? 'Nakwon House' : '낙원하우스'}
+          </a>
+
+          {/* Zone 2: 5 concise single-line nav links */}
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#4A5058]">
+            <a
+              href="#neighborhood"
+              className="hover:text-[#16191D] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              {isEn ? 'Neighborhood' : '주변 명소'}
+            </a>
+            <a
+              href="#routes"
+              className="hover:text-[#16191D] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              {isEn ? 'Seoul Routes' : '추천 코스'}
+            </a>
+            <a
+              href="#heritage-3d"
+              className="hover:text-[#16191D] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              {isEn ? '3D Heritage' : '3D 문화유산'}
+            </a>
+            <a
+              href="#transit"
+              className="hover:text-[#16191D] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              {isEn ? 'Transit' : '오시는 길'}
+            </a>
+            <a
+              href="#house-guide"
+              className="hover:text-[#16191D] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              {isEn ? 'House Guide' : '숙소 안내'}
+            </a>
+          </nav>
+
+          {/* Zone 3: 1 primary CTA button */}
+          <div className="flex items-center shrink-0">
+            <button
+              type="button"
+              onClick={onLaunch3DTour}
+              className="px-4 py-2 rounded-lg bg-[#1E5C55] text-white text-xs font-semibold hover:bg-[#174842] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {isEn ? 'Launch 3D Tour' : '3D 문화유산 투어'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content Container */}
+      <main className="max-w-[1200px] mx-auto px-6">
+        {/* SECTION 1: HERO SPLIT */}
+        <section className="py-12 lg:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+            <div className="lg:col-span-6 flex flex-col justify-between gap-8">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+                  <p className="text-xs font-medium text-[#5A616A] tracking-wide">
+                    {isEn
+                      ? 'Central Mapo, Seoul · Official Foreign Guest Guide'
+                      : '서울 중심 마포 · 외국인 게스트하우스 공식 가이드'}
+                  </p>
+
+                  {/* Segmented Language Switcher (placed cleanly in Hero, not Header) */}
+                  <div className="inline-flex items-center p-1 bg-[#EFECE4] rounded-lg border border-[#16191D]/10">
+                    <button
+                      type="button"
+                      onClick={() => onChangeLang('en')}
+                      className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        isEn
+                          ? 'bg-white text-[#16191D] shadow-sm'
+                          : 'text-[#5A616A] hover:text-[#16191D]'
+                      }`}
+                    >
+                      English
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onChangeLang('ko')}
+                      className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        !isEn
+                          ? 'bg-white text-[#16191D] shadow-sm'
+                          : 'text-[#5A616A] hover:text-[#16191D]'
+                      }`}
+                    >
+                      한국어
+                    </button>
+                  </div>
+                </div>
+
+                <h1
+                  className="font-display font-bold tracking-tight text-[#16191D] leading-[1.12]"
+                  style={{ fontSize: 'clamp(2.25rem, 4vw, 3.65rem)', textWrap: 'balance' }}
+                >
+                  {isEn
+                    ? 'Your Cozy Seoul Stay & Travel Guide in Central Mapo.'
+                    : '서울 중심 마포에서의 편안한 하루, 외국인 손님을 위한 서울 여행 가이드.'}
+                </h1>
+
+                <p className="mt-5 text-base leading-relaxed text-[#4A5058] max-w-[60ch]">
+                  {isEn
+                    ? 'Welcome to Nakwon House in Central Mapo—an ideal urban base with the Gyeongui Line Forest Park trail, local dining gems, and easy access to Hongdae and Yeouido. Find check-in tips, airport transit, Seoul travel routes, and our interactive 3D Korean cultural heritage tour all in one place.'
+                    : '서울 중심 마포에 자리한 낙원하우스입니다. 경의선숲길 산책로와 로컬 맛집, 홍대·여의도 접근성까지 모두 갖춘 도심 속 최적의 숙소 위치입니다. 체크인 안내부터 공항버스, 서울 주요 명소 코스, 3D 한국 문화유산 체험까지 한눈에 확인하세요.'}
+                </p>
+
+                <div className="mt-8 flex flex-wrap items-center gap-4">
+                  <a
+                    href="#routes"
+                    className="px-6 py-3 rounded-lg bg-[#1E5C55] text-white text-sm font-semibold hover:bg-[#174842] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                  >
+                    <span>{isEn ? 'Explore Seoul Routes' : '추천 여행 코스 보기'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+
+                  <a
+                    href="#promo-video"
+                    className="px-5 py-3 rounded-lg border border-[#16191D]/15 bg-white text-sm font-medium text-[#16191D] hover:bg-[#F2EFE9] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                  >
+                    <Play className="w-3.5 h-3.5 text-[#1E5C55] fill-current" />
+                    <span>{isEn ? 'Watch Promo Video' : '홍보 영상 보기'}</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="h-full rounded-2xl overflow-hidden border border-[#16191D]/10 bg-white flex flex-col">
+                <div className="flex-1 min-h-[280px] lg:min-h-[360px] bg-[#EAE6DD] overflow-hidden">
+                  <ResilientImage
+                    src="/assets/aistudio/___1_40b263c5.PNG"
+                    alt={
+                      isEn
+                        ? 'Nakwon House bright cozy guest bedroom with crisp white bedding, warm lighting, and pink tulips'
+                        : '따뜻한 간접 조명과 화이트 침구, 핑크 튤립이 놓인 아늑한 낙원하우스 객실'
+                    }
+                    fallbackTitle="Nakwon House · Mapo Seoul"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="px-5 py-3.5 border-t border-[#16191D]/10 bg-white flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[#16191D]">
+                      {isEn ? 'Inside Nakwon House · Room Photo Tour' : '낙원하우스 숙소 내부 사진 투어'}
+                    </div>
+                    <div className="text-[11px] text-[#5A616A]">
+                      {isEn
+                        ? 'Explore all bedrooms, kitchen & amenities on Airbnb'
+                        : '에어비앤비에서 침실·거실·주방 내부 모습을 모두 확인하세요'}
+                    </div>
+                  </div>
+                  <a
+                    href={airbnbPhotoTourUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-2 rounded-lg bg-[#1E5C55] text-white text-xs font-semibold hover:bg-[#174842] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  >
+                    <Images className="w-3.5 h-3.5" />
+                    <span>{isEn ? 'View Photos' : '내부 사진 보기'}</span>
+                    <ExternalLink className="w-3 h-3 opacity-85" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 4-Column Quick-Facts Strip (Full Width below Hero Split) */}
+          <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4 pt-8 border-t border-[#16191D]/10">
+            <div className="bg-white border border-[#16191D]/10 rounded-xl p-4">
+              <div className="text-xs text-[#5A616A]">
+                {isEn ? 'Check-in / Check-out' : '체크인 · 체크아웃'}
+              </div>
+              <div className="mt-1 text-base font-semibold font-mono-num text-[#16191D]">
+                16:00 / 11:00
+              </div>
+            </div>
+            <div className="bg-white border border-[#16191D]/10 rounded-xl p-4">
+              <div className="text-xs text-[#5A616A]">
+                {isEn ? 'Nearest Subway' : '가장 가까운 지하철'}
+              </div>
+              <div className="mt-1 text-base font-semibold text-[#16191D]">
+                {isEn ? 'Daeheung Stn · Line 6 Exits 1–2' : '대흥역 · 6호선 1·2번 출구'}
+              </div>
+            </div>
+            <div className="bg-white border border-[#16191D]/10 rounded-xl p-4">
+              <div className="text-xs text-[#5A616A]">
+                {isEn ? 'Airport Limousine' : '인천공항 리무진'}
+              </div>
+              <div className="mt-1 text-base font-semibold font-mono-num text-[#16191D]">
+                {isEn ? 'Bus 6015 · Gongdeok Stn' : '6015번 · 공덕역 하차'}
+              </div>
+            </div>
+            <div className="bg-white border border-[#16191D]/10 rounded-xl p-4">
+              <div className="text-xs text-[#5A616A]">
+                {isEn ? 'Tourist Helpline' : '24시간 외국인 관광안내'}
+              </div>
+              <div className="mt-1 text-base font-semibold font-mono-num text-[#1E5C55]">
+                1330 (24/7 EN/JP/ZH)
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 1.5: OFFICIAL PROMOTIONAL VIDEO */}
+        <section id="promo-video" className="py-14 border-t border-[#16191D]/10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-4 space-y-4">
+              <p className="text-xs font-medium text-[#1E5C55]">
+                {isEn ? 'Official Video Preview' : '낙원하우스 공식 홍보 영상'}
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[#16191D] leading-tight">
+                {isEn
+                  ? 'Feel the Warmth of Nakwon House in Central Mapo.'
+                  : '영상으로 먼저 만나는 서울 중심 마포 낙원하우스의 분위기.'}
+              </h2>
+              <p className="text-sm leading-relaxed text-[#4A5058]">
+                {isEn
+                  ? 'Take a quick visual tour of our guesthouse atmosphere, cozy rooms, and the vibrant Central Mapo neighborhood before you arrive in Seoul.'
+                  : '서울 도착 전, 서울 중심 마포에 자리한 낙원하우스의 아늑한 공간과 주변 분위기를 홍보 영상으로 미리 살펴보세요.'}
+              </p>
+
+              <div className="pt-2">
+                <a
+                  href="https://www.youtube.com/watch?v=hL2WlI2abs8"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-[#1E5C55] hover:text-[#174842] hover:underline underline-offset-4 transition-colors"
+                >
+                  <span>{isEn ? 'Watch directly on YouTube' : 'YouTube에서 크게 보기'}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8">
+              <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-[#16191D]/12 bg-[#14191E] shadow-sm">
+                <iframe
+                  className="w-full h-full border-0"
+                  src="https://www.youtube.com/embed/hL2WlI2abs8?rel=0"
+                  title={
+                    isEn
+                      ? 'Nakwon House Official Promotional Video'
+                      : '낙원하우스 공식 홍보 영상'
+                  }
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 2: NEIGHBORHOOD HIGHLIGHTS (ASYMMETRIC BENTO) */}
+        <section id="neighborhood" className="py-14 border-t border-[#16191D]/10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-medium text-[#1E5C55] mb-2">
+                {isEn
+                  ? '5 Min Walk & 10 Min Subway · Mapo to Historic Seoul'
+                  : '도보 5분 경의선 숲길 · 지하철 10분 서울 핵심 명소'}
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[#16191D]">
+                {isEn
+                  ? 'From 5-Minute Forest Walks to Historic Seoul'
+                  : '도보 5분 경의선 숲길부터 지하철 10분 서울 명소까지'}
+              </h2>
+            </div>
+            <p className="text-sm text-[#5A616A] max-w-md">
+              {isEn
+                ? 'Stroll 5 minutes to Gyeongui Line Forest Park right nearby, and reach Seoul’s traditions, food markets, and royal palaces in 10 minutes by subway.'
+                : '숙소 근처 걸어서 5분 거리의 경의선 숲길 산책부터, 지하철 10분 거리에 서울의 전통과 미식, 고궁을 모두 누릴 수 있습니다.'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {NEIGHBORHOOD_SPOTS.map((spot, idx) => {
+              const isWideBanner = idx === 0;
+              const spanClass = isWideBanner
+                ? 'lg:col-span-12'
+                : idx === 1 || idx === 4
+                  ? 'lg:col-span-7'
+                  : 'lg:col-span-5';
+
+              return (
+                <article
+                  key={spot.id}
+                  className={`${spanClass} bg-white border border-[#16191D]/10 rounded-2xl overflow-hidden ${
+                    isWideBanner ? 'grid grid-cols-1 lg:grid-cols-12 items-stretch' : 'flex flex-col'
+                  }`}
+                >
+                  <div
+                    className={
+                      isWideBanner
+                        ? 'lg:col-span-6 min-h-[260px]'
+                        : 'aspect-[4/3] w-full overflow-hidden'
+                    }
+                  >
+                    <ResilientImage
+                      src={spot.image}
+                      alt={isEn ? spot.titleEn : spot.titleKo}
+                      fallbackTitle={isEn ? spot.titleEn : spot.titleKo}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  <div
+                    className={`p-6 flex flex-col justify-between ${
+                      isWideBanner ? 'lg:col-span-6 lg:p-8' : 'flex-1'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 text-xs text-[#5A616A] mb-2">
+                        <span className="font-medium text-[#1E5C55]">
+                          {isEn ? spot.kickerEn : spot.kickerKo}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono-num">
+                          {isEn ? spot.walkTimeEn : spot.walkTimeKo}
+                        </span>
+                      </div>
+
+                      <h3 className="text-xl font-display font-bold text-[#16191D] mb-2.5">
+                        {isEn ? spot.titleEn : spot.titleKo}
+                      </h3>
+
+                      <p className="text-sm leading-relaxed text-[#4A5058] mb-5">
+                        {isEn ? spot.descriptionEn : spot.descriptionKo}
+                      </p>
+                    </div>
+
+                    <ul className="space-y-2 pt-4 border-t border-[#16191D]/10 text-xs text-[#3D434A]">
+                      {(isEn ? spot.highlightsEn : spot.highlightsKo).map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <MapPin className="w-3.5 h-3.5 text-[#1E5C55] shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* SECTION 3: CURATED WALKING ROUTES */}
+        <section id="routes" className="py-14 border-t border-[#16191D]/10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-medium text-[#1E5C55] mb-2">
+                {isEn
+                  ? 'Host-Curated Itineraries · 5-Min Walk & 10–15 Min Subway'
+                  : '호스트 추천 코스 · 도보 5분 숲길 & 지하철 10~15분'}
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[#16191D]">
+                {isEn
+                  ? 'Nearby Forest Strolls & Seoul Subway Routes'
+                  : '도보 5분 숲길부터 지하철 10~15분 서울 추천 코스'}
+              </h2>
+            </div>
+
+            {/* Interactive Filter Tabs */}
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EFECE4] rounded-lg border border-[#16191D]/10 self-start md:self-auto">
+              {(
+                [
+                  { id: 'all', en: 'All Routes', ko: '전체 코스' },
+                  { id: 'walk', en: '5-Min Forest Walk', ko: '도보 5분 숲길' },
+                  { id: 'morning', en: 'Morning Culture', ko: '오전 고궁' },
+                  { id: 'food', en: 'Food & Markets', ko: '시장 미식' },
+                  { id: 'evening', en: 'Evening Lanterns', ko: '야간 산책' },
+                  { id: 'daytrip', en: 'Subway & Bus Trips', ko: '지하철·광역버스 근교' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setRouteFilter(tab.id)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    routeFilter === tab.id
+                      ? 'bg-white text-[#16191D] shadow-sm'
+                      : 'text-[#5A616A] hover:text-[#16191D]'
+                  }`}
+                >
+                  {isEn ? tab.en : tab.ko}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {filteredRoutes.map((route) => (
+              <div
+                key={route.id}
+                className="bg-white border border-[#16191D]/10 rounded-2xl p-6 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center gap-2 text-xs text-[#5A616A] font-mono-num mb-2">
+                    <span>{route.duration}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{route.distance}</span>
+                  </div>
+
+                  <h3 className="text-lg font-display font-bold text-[#16191D] mb-2">
+                    {isEn ? route.titleEn : route.titleKo}
+                  </h3>
+
+                  <p className="text-sm text-[#4A5058] leading-relaxed mb-5">
+                    {isEn ? route.summaryEn : route.summaryKo}
+                  </p>
+
+                  <ol className="space-y-2.5 mb-5 pt-4 border-t border-[#16191D]/10">
+                    {route.stops.map((stop, sIdx) => (
+                      <li
+                        key={stop.nameEn}
+                        className="flex items-center justify-between gap-3 text-xs"
+                      >
+                        <span className="text-[#16191D] font-medium">
+                          <span className="font-mono-num text-[#1E5C55] mr-1.5">
+                            0{sIdx + 1}.
+                          </span>
+                          {isEn ? stop.nameEn : stop.nameKo}
+                        </span>
+                        <span className="font-mono-num text-[#5A616A] shrink-0">
+                          {stop.walkMin}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                <div className="pt-4 border-t border-[#16191D]/10 text-xs text-[#4A5058] leading-relaxed">
+                  <span className="font-semibold text-[#1E5C55] mr-1.5">
+                    {isEn ? 'Host Tip:' : '호스트 팁:'}
+                  </span>
+                  {isEn ? route.hostTipEn : route.hostTipKo}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* SECTION 4: INTERACTIVE 3D KOREAN CULTURAL HERITAGE PREVIEW */}
+        <section id="heritage-3d" className="py-14 border-t border-[#16191D]/10">
+          <div className="bg-[#14191E] text-[#F5F2EB] rounded-2xl p-8 lg:p-12 border border-[#16191D]/15">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7">
+                <p className="text-xs font-medium text-[#D4A359] mb-2">
+                  {isEn
+                    ? 'Interactive Digital Concierge · 3D Metaverse'
+                    : '낙원하우스 특별 콘텐츠 · 3D 문화유산 체험'}
+                </p>
+                <h2
+                  className="font-display font-bold tracking-tight text-white mb-4"
+                  style={{ fontSize: 'clamp(1.75rem, 3vw, 2.5rem)', textWrap: 'balance' }}
+                >
+                  {isEn
+                    ? 'Preview 12 Korean Heritage Landmarks in 3D Before You Visit.'
+                    : '방문 전 미리 걸어보는 한국 12대 문화유산 3D 메타버스 투어.'}
+                </h2>
+                <p className="text-sm sm:text-base text-[#D6D1C7] leading-relaxed mb-6 max-w-[60ch]">
+                  {isEn
+                    ? 'Explore Seoul landmarks 10 minutes by subway from Nakwon House (Jongmyo, Gyeongbokgung, Bosingak, Changdeokgung, Deoksugung), subway & express-bus day trips (Namhansanseong, Bukhansanseong, Korean Folk Village, Suwon Hwaseong), plus Gongsanseong, Mireuksaji, and Jeju—with 4 traditional soundtracks and interactive quizzes.'
+                    : '낙원하우스 지하철 10분 거리(종묘·경복궁·보신각·창덕궁·덕수궁)와 지하철·광역버스 서울 근교 유산(남한산성·북한산성·한국민속촌·수원화성), 그리고 공산성·미륵사지·성산일출봉까지 12곳을 한복 아바타로 걸으며 4종의 국악 배경음과 퀴즈를 체험해 보세요.'}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={onLaunch3DTour}
+                  className="px-6 py-3 rounded-lg bg-[#D4A359] text-[#111518] text-sm font-semibold hover:bg-[#e2b46b] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Compass className="w-4 h-4" />
+                  <span>
+                    {isEn ? 'Open Interactive 3D Heritage Tour' : '3D 문화유산 투어 시작하기'}
+                  </span>
+                </button>
+              </div>
+
+              <div className="lg:col-span-5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {HERITAGE_SITES.map((site, i) => (
+                  <div
+                    key={site.id}
+                    className="bg-white/[0.04] border border-white/10 rounded-xl p-3"
+                  >
+                    <div className="text-[11px] font-mono-num text-[#D4A359] mb-1 truncate">
+                      {String(i + 1).padStart(2, '0')} · {isEn ? site.locationEn : site.location}
+                    </div>
+                    <div className="text-sm font-semibold text-white truncate">
+                      {isEn ? site.nameEn : site.nameKo}
+                    </div>
+                    <div className="text-xs text-[#A9A499] mt-0.5 truncate">
+                      {isEn ? site.eraEn : site.era}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 5: ARRIVAL, TRANSIT & ESSENTIAL KOREAN PHRASEBOOK */}
+        <section id="transit" className="py-14 border-t border-[#16191D]/10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            {/* Left: Getting Here & Taxi Card */}
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <p className="text-xs font-medium text-[#1E5C55] mb-2">
+                  {isEn ? 'Arrival & Navigation' : '공항 · 대중교통 안내'}
+                </p>
+                <h2 className="text-2xl font-display font-bold tracking-tight text-[#16191D]">
+                  {isEn ? 'Getting to Nakwon House' : '낙원하우스 오시는 길'}
+                </h2>
+              </div>
+
+              <div className="space-y-4">
+                <div className="bg-white border border-[#16191D]/10 rounded-xl p-5 flex items-start gap-4">
+                  <Bus className="w-5 h-5 text-[#1E5C55] shrink-0 mt-0.5" />
+                  <div className="space-y-1.5">
+                    <h3 className="text-sm font-semibold text-[#16191D]">
+                      {isEn
+                        ? 'Airport Limousine Bus 6015 (Standard)'
+                        : '6015번 (일반 공항리무진)'}
+                    </h3>
+                    <ul className="text-xs text-[#4A5058] leading-relaxed space-y-1">
+                      <li>
+                        <strong className="text-[#16191D] font-semibold">
+                          {isEn ? 'Route: ' : '노선: '}
+                        </strong>
+                        {isEn ? (
+                          <>
+                            Myeongdong ↔ Chungjeongno Stn ↔ Ahyeon-dong ↔{' '}
+                            <strong className="text-[#1E5C55] font-semibold">Gongdeok Stn</strong> ↔
+                            Mapo Stn ↔ Incheon Airport (T1·T2)
+                          </>
+                        ) : (
+                          <>
+                            명동 ↔ 충정로역 ↔ 아현동 ↔{' '}
+                            <strong className="text-[#1E5C55] font-semibold">공덕역</strong> ↔
+                            마포역 ↔ 인천공항(T1·T2)
+                          </>
+                        )}
+                      </li>
+                      <li>
+                        <strong className="text-[#16191D] font-semibold">
+                          {isEn ? 'Boarding / Stop: ' : '승차 위치: '}
+                        </strong>
+                        {isEn
+                          ? 'Center bus lane stop in front of Lotte City Hotel & Shilla Stay Mapo (Gongdeok Intersection)'
+                          : '공덕오거리 롯데시티호텔·신라스테이마포 앞 중앙버스전용차로 정류장'}
+                      </li>
+                      <li>
+                        <strong className="text-[#16191D] font-semibold">
+                          {isEn ? 'Fare: ' : '요금: '}
+                        </strong>
+                        <span className="font-mono-num">
+                          {isEn ? 'Adult 17,000 KRW / Child 12,000 KRW' : '성인 17,000원 / 어린이 12,000원'}
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="bg-white border border-[#16191D]/10 rounded-xl p-5 flex items-start gap-4">
+                  <Train className="w-5 h-5 text-[#1E5C55] shrink-0 mt-0.5" />
+                  <div className="space-y-2">
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#16191D]">
+                        {isEn
+                          ? 'By Subway from Incheon & Gimpo Airports'
+                          : '인천공항·김포공항에서 지하철로 오는 길'}
+                      </h3>
+                      <p className="text-xs text-[#4A5058] leading-relaxed mt-1">
+                        {isEn
+                          ? 'Ride the Airport Railroad (AREX) and transfer to Subway Line 6 at Gongdeok Station—just one stop away.'
+                          : '공항철도(AREX)를 타고 공덕역에서 지하철 6호선으로 환승하면 한 정거장 거리입니다.'}
+                      </p>
+                    </div>
+
+                    <ol className="text-xs text-[#4A5058] leading-relaxed space-y-1.5 list-decimal pl-4">
+                      <li>
+                        <strong className="text-[#16191D] font-semibold">
+                          {isEn ? 'Board AREX (All-Stop): ' : '공항철도 탑승: '}
+                        </strong>
+                        {isEn ? (
+                          <>
+                            Take the <strong className="text-[#16191D]">AREX All-Stop Train</strong>{' '}
+                            from Incheon (T1·T2) or Gimpo Airport (Express trains do not stop at
+                            Gongdeok Station—always use the All-Stop train).
+                          </>
+                        ) : (
+                          <>
+                            인천국제공항(T1·T2) 또는 김포국제공항에서{' '}
+                            <strong className="text-[#16191D]">공항철도 일반열차</strong> 탑승
+                            (직통열차는 공덕역에 정차하지 않으므로 반드시 일반열차 이용)
+                          </>
+                        )}
+                        <ul className="mt-1 space-y-0.5 pl-3 list-disc text-[#5A616A] font-mono-num">
+                          <li>
+                            {isEn
+                              ? 'Gimpo Airport → Gongdeok Stn: approx. 15 min'
+                              : '김포공항 → 공덕역: 약 15분 소요'}
+                          </li>
+                          <li>
+                            {isEn
+                              ? 'Incheon Airport T1 → Gongdeok Stn: approx. 50 min (T2: approx. 57 min)'
+                              : '인천공항 T1 → 공덕역: 약 50분 소요 (T2에서는 약 57분 소요)'}
+                          </li>
+                        </ul>
+                      </li>
+                      <li>
+                        <strong className="text-[#16191D] font-semibold">
+                          {isEn ? 'Transfer to Line 6: ' : '6호선 환승: '}
+                        </strong>
+                        {isEn
+                          ? 'Get off at Gongdeok Station and transfer to Subway Line 6 (toward Eungam Loop).'
+                          : '공덕역 하차 후 지하철 6호선(응암순환 방면)으로 환승'}
+                      </li>
+                      <li>
+                        <strong className="text-[#16191D] font-semibold">
+                          {isEn ? 'Arrival: ' : '도착: '}
+                        </strong>
+                        {isEn
+                          ? 'Get off at the next stop, Daeheung Station (1 stop, approx. 2 min), exit via Exit 1 or 2, and walk to Nakwon House.'
+                          : '다음 정거장인 대흥역(1정거장, 약 2분 소요)에서 하차 후 1·2번 출구로 나와 도보 이동'}
+                      </li>
+                    </ol>
+                  </div>
+                </div>
+
+                <div className="bg-white border border-[#16191D]/10 rounded-xl p-5 flex items-start gap-4">
+                  <Compass className="w-5 h-5 text-[#1E5C55] shrink-0 mt-0.5" />
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#16191D]">
+                      {isEn
+                        ? 'Suburban Heritage Subway & Express Bus Connections'
+                        : '서울 근교 문화유산 지하철 · 광역버스 연계'}
+                    </h3>
+                    <p className="text-xs text-[#4A5058] leading-relaxed mt-1">
+                      {isEn
+                        ? 'One stop away at Gongdeok Station, take direct Line 5 to Namhansanseong (Macheon), transfer at Seoul Station (Line 1) for Suwon Hwaseong, or connect to Line 3 for Bukhansanseong and Express Buses for Korean Folk Village.'
+                        : '한 정거장 거리인 공덕역에서 5호선 직통으로 남한산성(마천역)까지 이동할 수 있으며, 서울역 1호선 환승(수원화성)·종로3가 3호선 환승(북한산성) 및 도심 광역버스로 한국민속촌까지 편리하게 다녀올 수 있습니다.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tap-to-Copy Taxi Card */}
+              <div className="bg-[#EFECE4] border border-[#16191D]/10 rounded-xl p-5">
+                <div className="flex items-center justify-between gap-4 mb-2">
+                  <span className="text-xs font-semibold text-[#16191D]">
+                    {isEn
+                      ? 'Show This to Your Taxi Driver'
+                      : '택시 기사님께 보여드리는 주소 카드'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopyTaxi}
+                    className="px-3 py-1.5 rounded-lg bg-white border border-[#16191D]/15 text-xs font-medium text-[#16191D] hover:bg-[#FAF9F6] flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {copiedTaxi ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#1E5C55]" />
+                        <span>{isEn ? 'Copied' : '복사됨'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>{isEn ? 'Copy Korean Address' : '주소 복사'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p className="text-sm font-semibold text-[#16191D] leading-snug">
+                  “기사님, 마포구 지하철 6호선 대흥역 1·2번 출구 인근으로 가주세요.”
+                </p>
+                <p className="text-xs text-[#5A616A] mt-1">{taxiAddress}</p>
+              </div>
+            </div>
+
+            {/* Right: Essential Korean Phrases & Emergency Numbers */}
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <p className="text-xs font-medium text-[#1E5C55] mb-2">
+                  {isEn ? 'Speak Like a Local' : '외국인 게스트 필수 한국어'}
+                </p>
+                <h2 className="text-2xl font-display font-bold tracking-tight text-[#16191D]">
+                  {isEn ? 'Survival Korean & Emergency Lines' : '생활 한국어 & 긴급 연락처'}
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {KOREAN_PHRASES.map((phrase) => {
+                  const isActive = spokenPhrase === phrase.ko;
+                  return (
+                    <button
+                      key={phrase.ko}
+                      type="button"
+                      onClick={() => handleSpeakKorean(phrase.ko)}
+                      className={`text-left p-4 rounded-xl border transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#1E5C55] text-white border-[#1E5C55]'
+                          : 'bg-white border-[#16191D]/10 hover:border-[#1E5C55]/45'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="text-sm font-bold">{phrase.ko}</span>
+                        <Volume2
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            isActive ? 'text-white' : 'text-[#1E5C55]'
+                          }`}
+                        />
+                      </div>
+                      <div
+                        className={`text-xs font-mono-num ${
+                          isActive ? 'text-white/85' : 'text-[#5A616A]'
+                        }`}
+                      >
+                        {phrase.romanized}
+                      </div>
+                      <div
+                        className={`text-xs mt-1 font-medium ${
+                          isActive ? 'text-white' : 'text-[#16191D]'
+                        }`}
+                      >
+                        {isEn ? phrase.en : `${phrase.en} · ${phrase.usageKo}`}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Emergency Contacts */}
+              <div className="bg-white border border-[#16191D]/10 rounded-xl p-5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#16191D] mb-3">
+                  <Phone className="w-3.5 h-3.5 text-[#1E5C55]" />
+                  <span>{isEn ? '24/7 Emergency & Support Numbers' : '긴급 및 관광 안내 번호'}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <div className="font-mono-num text-base font-bold text-[#16191D]">112</div>
+                    <div className="text-[#5A616A]">{isEn ? 'Police' : '경찰 신고'}</div>
+                  </div>
+                  <div>
+                    <div className="font-mono-num text-base font-bold text-[#16191D]">119</div>
+                    <div className="text-[#5A616A]">
+                      {isEn ? 'Fire / Ambulance' : '화재 · 응급구급'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-mono-num text-base font-bold text-[#1E5C55]">1330</div>
+                    <div className="text-[#5A616A]">
+                      {isEn ? 'Korea Travel Help' : '관광통역 안내'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 6: HOUSE HANDBOOK & CONCIERGE INQUIRY FORM */}
+        <section id="house-guide" className="py-14 border-t border-[#16191D]/10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            {/* Left: Practical House Rules & Wi-Fi */}
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <p className="text-xs font-medium text-[#1E5C55] mb-2">
+                  {isEn ? 'Guest Stay Handbook' : '낙원하우스 이용 안내'}
+                </p>
+                <h2 className="text-2xl font-display font-bold tracking-tight text-[#16191D]">
+                  {isEn ? 'House Essentials & Etiquette' : '숙소 생활 수칙 및 편의 안내'}
+                </h2>
+              </div>
+
+              <div className="bg-white border border-[#16191D]/10 rounded-xl p-5 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <Images className="w-5 h-5 text-[#1E5C55] shrink-0" />
+                  <div>
+                    <div className="text-xs text-[#5A616A]">
+                      {isEn ? 'Airbnb Official Listing & Photo Tour' : '에어비앤비 숙소 내부 사진 투어'}
+                    </div>
+                    <div className="text-sm font-semibold text-[#16191D]">
+                      {isEn
+                        ? 'Preview Every Room & Amenity Before Check-in'
+                        : '체크인 전 객실·주방·욕실 내부 모습 미리보기'}
+                    </div>
+                  </div>
+                </div>
+                <a
+                  href={airbnbPhotoTourUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-lg bg-[#1E5C55] text-white text-xs font-semibold hover:bg-[#174842] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <span>{isEn ? 'Photo Tour' : '사진 보기'}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              <div className="bg-white border border-[#16191D]/10 rounded-xl p-5 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <Wifi className="w-5 h-5 text-[#1E5C55] shrink-0" />
+                  <div>
+                    <div className="text-xs text-[#5A616A]">
+                      {isEn ? 'Guest Wi-Fi Network' : '객실 전용 와이파이'}
+                    </div>
+                    <div className="text-sm font-semibold font-mono-num text-[#16191D]">
+                      Nakwon_House_5G · PW: NakwonGuest2026!
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyWifi}
+                  className="px-3 py-1.5 rounded-lg border border-[#16191D]/15 text-xs font-medium hover:bg-[#FAF9F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {copiedWifi ? (isEn ? 'Copied' : '복사됨') : isEn ? 'Copy PW' : '비번 복사'}
+                </button>
+              </div>
+
+              <div className="space-y-4 text-sm text-[#3D434A] leading-relaxed">
+                <div className="pb-3 border-b border-[#16191D]/10">
+                  <span className="font-semibold text-[#16191D] block mb-0.5">
+                    {isEn ? '01. Shoes Off Indoors' : '01. 실내 신발 벗기'}
+                  </span>
+                  {isEn
+                    ? 'Please remove outdoor shoes at the entrance foyer and use the indoor slippers provided.'
+                    : '현관에 신발을 벗어두고 비치된 실내화를 착용해 주세요.'}
+                </div>
+                <div className="pb-3 border-b border-[#16191D]/10">
+                  <span className="font-semibold text-[#16191D] block mb-0.5">
+                    {isEn ? '02. Ondol Floor Heating & Cooling' : '02. 온돌 난방 및 냉방 조절'}
+                  </span>
+                  {isEn
+                    ? 'Korean Ondol heats from underneath the floor. Set the wall thermostat to 22–24°C for cozy warmth without overheating.'
+                    : '바닥 온돌 난방은 벽면 조절기에서 22~24°C로 맞추시면 쾌적합니다. 외출 시에는 전원 절약 모드로 두어 주세요.'}
+                </div>
+                <div>
+                  <span className="font-semibold text-[#16191D] block mb-0.5">
+                    {isEn ? '03. Recycling & Quiet Hours (22:00–08:00)' : '03. 분리수거 및 정숙 시간 (22:00~08:00)'}
+                  </span>
+                  {isEn
+                    ? 'Please rinse plastics/cans in the pantry bins and keep hallway voices low after 10 PM.'
+                    : '공용 주방 분리수거함에 플라스틱·캔·일반쓰레기를 나누어 담아주시고, 밤 10시 이후에는 이웃을 위해 정숙을 부탁드립니다.'}
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Host Concierge Form */}
+            <div className="lg:col-span-6">
+              <div className="bg-white border border-[#16191D]/10 rounded-2xl p-6 lg:p-8">
+                <h3 className="text-xl font-display font-bold text-[#16191D] mb-1">
+                  {isEn ? 'Message Your Nakwon Host' : '호스트에게 여행 도움 요청하기'}
+                </h3>
+                <p className="text-xs text-[#5A616A] mb-6">
+                  {isEn
+                    ? 'Need airport transit help, Hanbok rental tips, or a local restaurant recommendation? Send a quick note.'
+                    : '공항 이동 안내, 한복 대여 추천, 로컬 식당 예약 등 도움이 필요하시면 아래 양식으로 메시지를 남겨주세요.'}
+                </p>
+
+                {formSubmitted ? (
+                  <div className="p-6 rounded-xl bg-[#EEF5F3] border border-[#1E5C55]/25 text-center space-y-3">
+                    <Check className="w-8 h-8 text-[#1E5C55] mx-auto" />
+                    <div className="text-base font-semibold text-[#16191D]">
+                      {isEn
+                        ? 'Inquiry Received by Nakwon House'
+                        : '낙원하우스 호스트에게 전달되었습니다'}
+                    </div>
+                    <p className="text-xs text-[#4A5058]">
+                      {isEn
+                        ? `Thank you, ${guestName}. We will reply via ${guestContact} shortly with local tips.`
+                        : `${guestName}님, 남겨주신 연락처(${guestContact})로 곧 친절히 안내해 드리겠습니다.`}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFormSubmitted(false);
+                        setMessage('');
+                      }}
+                      className="px-4 py-2 rounded-lg bg-[#1E5C55] text-white text-xs font-semibold hover:bg-[#174842] transition-colors cursor-pointer"
+                    >
+                      {isEn ? 'Send Another Note' : '추가 문의 작성하기'}
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmitConcierge} className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-medium text-[#3D434A] mb-1.5">
+                          {isEn ? 'Guest Name' : '투숙객 성함'}
+                        </label>
+                        <input
+                          type="text"
+                          value={guestName}
+                          onChange={(e) => setGuestName(e.target.value)}
+                          placeholder={isEn ? 'e.g. Elena Vance' : '예: Alex Kim'}
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] text-sm text-[#16191D] focus:outline-none focus:border-[#1E5C55]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-medium text-[#3D434A] mb-1.5">
+                          {isEn ? 'Email or WhatsApp' : '이메일 또는 WhatsApp'}
+                        </label>
+                        <input
+                          type="text"
+                          value={guestContact}
+                          onChange={(e) => setGuestContact(e.target.value)}
+                          placeholder="guest@example.com"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] text-sm text-[#16191D] focus:outline-none focus:border-[#1E5C55]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-[#3D434A] mb-1.5">
+                        {isEn ? 'Request Topic' : '문의 유형'}
+                      </label>
+                      <select
+                        value={topic}
+                        onChange={(e) => setTopic(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] text-sm text-[#16191D] focus:outline-none focus:border-[#1E5C55]"
+                      >
+                        <option value="airport">
+                          {isEn ? 'Airport Bus / Late Check-in' : '공항버스 · 심야 체크인 안내'}
+                        </option>
+                        <option value="dining">
+                          {isEn ? 'Restaurant / Dietary Recommendation' : '식당 추천 · 채식/할랄 문의'}
+                        </option>
+                        <option value="hanbok">
+                          {isEn ? 'Hanbok & Palace Tour Tips' : '한복 대여 · 고궁 투어 문의'}
+                        </option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-[#3D434A] mb-1.5">
+                        {isEn ? 'Message' : '문의 내용'}
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder={
+                          isEn
+                            ? 'Share your arrival time or places you want to visit...'
+                            : '도착 예정 시간이나 추천받고 싶은 장소를 적어주세요...'
+                        }
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] text-sm text-[#16191D] focus:outline-none focus:border-[#1E5C55]"
+                      />
+                    </div>
+
+                    {formError && <p className="text-xs font-medium text-[#B43C2E]">{formError}</p>}
+
+                    <button
+                      type="submit"
+                      className="w-full py-3 px-4 rounded-lg bg-[#1E5C55] text-white text-sm font-semibold hover:bg-[#174842] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Send className="w-4 h-4" />
+                      <span>{isEn ? 'Send Host Inquiry' : '호스트에게 문의 보내기'}</span>
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Quiet Footer */}
+      <footer className="border-t border-[#16191D]/10 bg-[#F2EFE9] py-10 mt-8">
+        <div className="max-w-[1200px] mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <div className="text-base font-display font-bold text-[#16191D]">
+              {isEn ? 'Nakwon House · 낙원하우스' : '낙원하우스 · Nakwon House'}
+            </div>
+            <p className="text-xs text-[#5A616A] mt-1">
+              Central Mapo, Seoul · Korea Travel Hotline 1330
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#4A5058]">
+            <a href="#neighborhood" className="hover:text-[#16191D]">
+              {isEn ? 'Neighborhood' : '주변 명소'}
+            </a>
+            <a href="#routes" className="hover:text-[#16191D]">
+              {isEn ? 'Seoul Routes' : '추천 코스'}
+            </a>
+            <a href="#transit" className="hover:text-[#16191D]">
+              {isEn ? 'Transit' : '오시는 길'}
+            </a>
+            <button
+              type="button"
+              onClick={onLaunch3DTour}
+              className="text-[#1E5C55] font-semibold hover:underline cursor-pointer"
+            >
+              {isEn ? '3D Heritage Tour' : '3D 문화유산 투어'}
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
