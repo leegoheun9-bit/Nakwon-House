@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Bus,
@@ -25,6 +25,13 @@ import {
 } from '../data/nakwonGuideData';
 
 const HOST_EMAIL = 'leegoheun9@gmail.com';
+// FormSubmit(무료 · 계정 불필요)로 실제 메일이 도착하는 문의 폼.
+// 브라우저가 폼을 직접 POST해서 CORS 없이 전송하고, 전송 뒤 _next 주소로 감사 패널과 함께 돌아온다.
+const INQUIRY_ENDPOINT = `https://formsubmit.co/${HOST_EMAIL}`;
+const readSentFlag = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get('sent') === '1';
+};
 
 const INQUIRY_TOPICS = [
   {
@@ -120,11 +127,12 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
   // Guest Concierge Form State
   const [guestName, setGuestName] = useState('');
   const [guestContact, setGuestContact] = useState('');
+  const [guestDates, setGuestDates] = useState('');
   const [topic, setTopic] = useState('airport');
   const [message, setMessage] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
-  const [formSubmitted, setFormSubmitted] = useState(false);
-  const [mailtoUrl, setMailtoUrl] = useState('');
+  // FormSubmit이 _next(?sent=1)로 돌려보내면 감사 패널부터 보여준다.
+  const [formSubmitted, setFormSubmitted] = useState<boolean>(readSentFlag);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedInquiry, setCopiedInquiry] = useState(false);
 
@@ -175,12 +183,20 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
       `${isEn ? 'Guest name' : '투숙객 성함'}: ${guestName.trim()}`,
       `${isEn ? 'Contact' : '연락처'}: ${guestContact.trim()}`,
       `${isEn ? 'Topic' : '문의 유형'}: ${isEn ? activeTopic.en : activeTopic.ko}`,
+      ...(guestDates.trim()
+        ? [`${isEn ? 'Preferred dates' : '희망 날짜'}: ${guestDates.trim()}`]
+        : []),
       '',
       isEn ? 'Message:' : '문의 내용:',
       message.trim(),
       '',
       isEn ? '— Sent from the Nakwon House guest guide' : '— 낙원하우스 게스트 가이드에서 보냄',
     ].join('\n');
+
+  const buildMailtoUrl = () =>
+    `mailto:${HOST_EMAIL}?subject=${encodeURIComponent(
+      buildInquirySubject(),
+    )}&body=${encodeURIComponent(buildInquiryBody())}`;
 
   const handleCopyEmail = async () => {
     try {
@@ -203,13 +219,15 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
     window.setTimeout(() => setCopiedInquiry(false), 2200);
   };
 
-  const handleSubmitConcierge = (e: React.FormEvent) => {
-    e.preventDefault();
+  // 검증은 그대로 두고, 통과하면 preventDefault하지 않아 브라우저가 FormSubmit으로 직접 제출한다.
+  const handleSubmitConcierge = (e: React.FormEvent<HTMLFormElement>) => {
     if (!guestName.trim()) {
+      e.preventDefault();
       setFormError(isEn ? 'Please enter your name.' : '성함을 입력해 주세요.');
       return;
     }
     if (!guestContact.trim() || (!guestContact.includes('@') && guestContact.trim().length < 6)) {
+      e.preventDefault();
       setFormError(
         isEn
           ? 'Please enter a valid email or WhatsApp contact.'
@@ -218,24 +236,22 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
       return;
     }
     if (!message.trim()) {
+      e.preventDefault();
       setFormError(
         isEn ? 'Please write a brief note for your host.' : '호스트에게 전달할 문의 내용을 적어주세요.',
       );
       return;
     }
     setFormError(null);
-    const url = `mailto:${HOST_EMAIL}?subject=${encodeURIComponent(
-      buildInquirySubject(),
-    )}&body=${encodeURIComponent(buildInquiryBody())}`;
-    setMailtoUrl(url);
     setCopiedInquiry(false);
-    setFormSubmitted(true);
-    try {
-      window.location.href = url;
-    } catch {
-      /* no mail handler available — the panel below shows the address to send to */
-    }
   };
+
+  // FormSubmit이 ?sent=1 로 돌려보내면 문의 섹션으로 스크롤해 감사 패널을 보여준다.
+  useEffect(() => {
+    if (!readSentFlag()) return;
+    const section = document.getElementById('house-guide');
+    if (section) section.scrollIntoView({ block: 'start' });
+  }, []);
 
   return (
     <div id="top" className="min-h-screen bg-[#FAF9F6] text-[#16191D]">
@@ -1147,12 +1163,12 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                     <div className="text-center space-y-2">
                       <Mail className="w-8 h-8 text-[#1E5C55] mx-auto" />
                       <div className="text-base font-semibold text-[#16191D]">
-                        {isEn ? 'Your mail app is opening with the note' : '메일 앱으로 문의가 연결되고 있습니다'}
+                        {isEn ? 'Your message has been sent' : '문의를 보내 드렸습니다'}
                       </div>
                       <p className="text-xs text-[#4A5058] leading-relaxed">
                         {isEn
-                          ? `If the mail app does not open, send the same note to ${HOST_EMAIL}.`
-                          : `메일 앱이 열리지 않으면 ${HOST_EMAIL} 으로 같은 내용을 보내주세요.`}
+                          ? `Your host will reply to ${guestContact.trim() || 'you'} within 24 hours. If you need to add anything, send it to ${HOST_EMAIL}.`
+                          : `적어주신 연락처로 24시간 안에 답장드리겠습니다. 추가로 전할 내용이 있으면 ${HOST_EMAIL} 으로 보내주세요.`}
                       </p>
                     </div>
 
@@ -1172,29 +1188,13 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={handleCopyInquiry}
-                        className="px-3 py-2 rounded-lg border border-[#16191D]/15 bg-white text-xs font-medium text-[#16191D] hover:bg-[#F2EFE9] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>
-                          {copiedInquiry
-                            ? isEn
-                              ? 'Note copied'
-                              : '문의 내용 복사됨'
-                            : isEn
-                              ? 'Copy the full note'
-                              : '문의 내용 통째로 복사'}
-                        </span>
-                      </button>
+                    <div className="grid grid-cols-1 gap-2">
                       <a
-                        href={mailtoUrl}
+                        href={`mailto:${HOST_EMAIL}`}
                         className="px-3 py-2 rounded-lg bg-[#1E5C55] text-white text-xs font-semibold hover:bg-[#174842] transition-colors inline-flex items-center justify-center gap-1.5"
                       >
                         <Send className="w-3.5 h-3.5" />
-                        <span>{isEn ? 'Open mail app again' : '메일 앱 다시 열기'}</span>
+                        <span>{isEn ? 'Send another note by email' : '메일로 추가 문의 보내기'}</span>
                       </a>
                     </div>
 
@@ -1212,7 +1212,44 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmitConcierge} className="space-y-4">
+                  <form
+                    action={INQUIRY_ENDPOINT}
+                    method="POST"
+                    onSubmit={handleSubmitConcierge}
+                    className="space-y-4"
+                  >
+                    {/* FormSubmit 숨김 필드 */}
+                    <input
+                      type="hidden"
+                      name="_subject"
+                      value={`낙원하우스 문의 — ${guestName.trim()}`}
+                      readOnly
+                    />
+                    <input type="hidden" name="_captcha" value="false" readOnly />
+                    <input type="hidden" name="_template" value="table" readOnly />
+                    <input
+                      type="hidden"
+                      name="_next"
+                      value={`https://nakwon-house.vercel.app/?sent=1&lang=${lang}`}
+                      readOnly
+                    />
+                    <input type="hidden" name="lang" value={lang} readOnly />
+                    <input
+                      type="hidden"
+                      name="topic"
+                      value={isEn ? activeTopic.en : activeTopic.ko}
+                      readOnly
+                    />
+                    {/* 스펨 봇 미끼 — 사람에게는 보이지 않는 빈 칸 */}
+                    <input
+                      type="text"
+                      name="_honey"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      style={{ display: 'none' }}
+                    />
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-medium text-[#3D434A] mb-1.5">
@@ -1220,9 +1257,11 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                         </label>
                         <input
                           type="text"
+                          name="name"
                           value={guestName}
                           onChange={(e) => setGuestName(e.target.value)}
                           placeholder={isEn ? 'e.g. Elena Vance' : '예: Alex Kim'}
+                          autoComplete="name"
                           className="w-full px-3.5 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] text-sm text-[#16191D] focus:outline-none focus:border-[#1E5C55]"
                         />
                       </div>
@@ -1233,9 +1272,11 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                         </label>
                         <input
                           type="text"
+                          name="contact"
                           value={guestContact}
                           onChange={(e) => setGuestContact(e.target.value)}
                           placeholder="guest@example.com"
+                          autoComplete="email"
                           className="w-full px-3.5 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] text-sm text-[#16191D] focus:outline-none focus:border-[#1E5C55]"
                         />
                       </div>
@@ -1260,10 +1301,25 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
 
                     <div>
                       <label className="block text-xs font-medium text-[#3D434A] mb-1.5">
+                        {isEn ? 'Preferred dates (optional)' : '희망 날짜 (선택)'}
+                      </label>
+                      <input
+                        type="text"
+                        name="dates"
+                        value={guestDates}
+                        onChange={(e) => setGuestDates(e.target.value)}
+                        placeholder={isEn ? 'e.g. Dec 20 - Dec 23' : '예: 12월 20일 ~ 12월 23일'}
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] text-sm text-[#16191D] focus:outline-none focus:border-[#1E5C55]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-[#3D434A] mb-1.5">
                         {isEn ? 'Message' : '문의 내용'}
                       </label>
                       <textarea
                         rows={3}
+                        name="message"
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder={
@@ -1282,24 +1338,58 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                       className="w-full py-3 px-4 rounded-lg bg-[#1E5C55] text-white text-sm font-semibold hover:bg-[#174842] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Send className="w-4 h-4" />
-                      <span>{isEn ? 'Open Mail App & Send Inquiry' : '메일 앱으로 문의 보내기'}</span>
+                      <span>{isEn ? 'Send Inquiry' : '문의 보내기'}</span>
                     </button>
 
                     <p className="text-[11px] text-[#5A616A] text-center leading-relaxed">
-                      {isEn ? (
-                        <>
-                          Opens your mail app with the note filled in to{' '}
-                          <span className="font-medium text-[#3D434A]">{HOST_EMAIL}</span>. No account is
-                          needed here.
-                        </>
-                      ) : (
-                        <>
-                          작성한 내용이{' '}
-                          <span className="font-medium text-[#3D434A]">{HOST_EMAIL}</span> 으로 메일 앱에
-                          채워져 열립니다.
-                        </>
-                      )}
+                      {isEn
+                        ? 'We reply within 24 hours.'
+                        : '보내 주시면 24시간 안에 답장드립니다.'}
                     </p>
+
+                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-[#5A616A]">
+                      <a
+                        href={buildMailtoUrl()}
+                        className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-[#16191D]"
+                      >
+                        <Mail className="w-3 h-3" />
+                        <span>{isEn ? 'Send from your mail app instead' : '메일 앱으로 보내기'}</span>
+                      </a>
+                      <span aria-hidden="true">·</span>
+                      <button
+                        type="button"
+                        onClick={handleCopyInquiry}
+                        className="inline-flex items-center gap-1 hover:text-[#16191D] cursor-pointer"
+                      >
+                        <Copy className="w-3 h-3" />
+                        <span>
+                          {copiedInquiry
+                            ? isEn
+                              ? 'Note copied'
+                              : '문의 내용 복사됨'
+                            : isEn
+                              ? 'Copy the note'
+                              : '문의 내용 복사'}
+                        </span>
+                      </button>
+                      <span aria-hidden="true">·</span>
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        className="inline-flex items-center gap-1 hover:text-[#16191D] cursor-pointer"
+                      >
+                        <Copy className="w-3 h-3" />
+                        <span>
+                          {copiedEmail
+                            ? isEn
+                              ? 'Address copied'
+                              : '주소 복사됨'
+                            : isEn
+                              ? 'Copy host email'
+                              : '호스트 주소 복사'}
+                        </span>
+                      </button>
+                    </div>
                   </form>
                 )}
               </div>
