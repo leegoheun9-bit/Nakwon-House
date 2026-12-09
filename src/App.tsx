@@ -8,8 +8,12 @@ import { heritageAudio } from './three/audio';
 /** /supplies 는 호스트용 비품 페이지다. 정적 배포(Vercel)에서 vercel.json rewrite로 같은 index.html을 받는다. */
 const IS_SUPPLIES_PAGE = window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/supplies';
 
+/** 문의 폼 전송 뒤 FormSubmit이 _next(?sent=1&lang=ko)로 돌려보내면 그 언어로 이어진다. */
+const INITIAL_LANG: Lang =
+  new URLSearchParams(window.location.search).get('lang') === 'ko' ? 'ko' : 'en';
+
 export default function App() {
-  const [lang, setLang] = useState<Lang>('en');
+  const [lang, setLang] = useState<Lang>(INITIAL_LANG);
   const [show3DTour, setShow3DTour] = useState(false);
 
   const handleLaunch3DTour = () => {
