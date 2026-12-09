@@ -1259,7 +1259,10 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                           type="text"
                           name="name"
                           value={guestName}
-                          onChange={(e) => setGuestName(e.target.value)}
+                          onChange={(e) => {
+                            setGuestName(e.target.value);
+                            if (formError) setFormError(null);
+                          }}
                           placeholder={isEn ? 'e.g. Elena Vance' : '예: Alex Kim'}
                           autoComplete="name"
                           className="w-full px-3.5 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] text-sm text-[#16191D] focus:outline-none focus:border-[#1E5C55]"
@@ -1274,7 +1277,10 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                           type="text"
                           name="contact"
                           value={guestContact}
-                          onChange={(e) => setGuestContact(e.target.value)}
+                          onChange={(e) => {
+                            setGuestContact(e.target.value);
+                            if (formError) setFormError(null);
+                          }}
                           placeholder="guest@example.com"
                           autoComplete="email"
                           className="w-full px-3.5 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] text-sm text-[#16191D] focus:outline-none focus:border-[#1E5C55]"
@@ -1321,7 +1327,10 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                         rows={3}
                         name="message"
                         value={message}
-                        onChange={(e) => setMessage(e.target.value)}
+                        onChange={(e) => {
+                          setMessage(e.target.value);
+                          if (formError) setFormError(null);
+                        }}
                         placeholder={
                           isEn
                             ? 'Share your arrival time or places you want to visit...'
