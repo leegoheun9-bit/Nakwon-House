@@ -1330,6 +1330,9 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
             <a href="#transit" className="hover:text-[#16191D]">
               {isEn ? 'Transit' : '오시는 길'}
             </a>
+            <a href="/supplies" className="hover:text-[#16191D]">
+              {isEn ? 'Host Supplies' : '호스트 비품'}
+            </a>
             <button
               type="button"
               onClick={onLaunch3DTour}
