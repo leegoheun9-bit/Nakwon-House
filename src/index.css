@@ -16,6 +16,12 @@
     background-color: #faf9f6;
     color: #16191d;
   }
+
+  /* Korean wraps at spaces, not in the middle of a word */
+  body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
 }
 
 .font-display {
