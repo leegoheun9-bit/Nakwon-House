@@ -7,13 +7,13 @@ import {
   Copy,
   ExternalLink,
   Images,
+  Mail,
   MapPin,
   Phone,
   Play,
   Send,
   Train,
   Volume2,
-  Wifi,
 } from 'lucide-react';
 import { HERITAGE_SITES } from '../data/heritageSites';
 import {
@@ -23,6 +23,47 @@ import {
   RouteCategory,
   WALKING_ROUTES,
 } from '../data/nakwonGuideData';
+
+const HOST_EMAIL = 'leegoheun9@gmail.com';
+
+const INQUIRY_TOPICS = [
+  {
+    value: 'airport',
+    en: 'Airport Bus / Late Check-in',
+    ko: '공항버스 · 심야 체크인 안내',
+  },
+  {
+    value: 'dining',
+    en: 'Restaurant / Dietary Recommendation',
+    ko: '식당 추천 · 채식/할랄 문의',
+  },
+  {
+    value: 'hanbok',
+    en: 'Hanbok & Palace Tour Tips',
+    ko: '한복 대여 · 고궁 투어 문의',
+  },
+];
+
+const BOOKING_PLATFORMS = [
+  {
+    id: 'airbnb',
+    label: 'Airbnb',
+    en: 'https://www.airbnb.com/rooms/700154148870481690',
+    ko: 'https://www.airbnb.co.kr/rooms/700154148870481690',
+  },
+  {
+    id: 'booking',
+    label: 'Booking.com',
+    en: 'https://www.booking.com/hotel/kr/new-open-mapo-daeheungyeog4bungeori-aneughagoggalggeumhansugso-gajogdongbansugso.en-gb.html',
+    ko: 'https://www.booking.com/hotel/kr/new-open-mapo-daeheungyeog4bungeori-aneughagoggalggeumhansugso-gajogdongbansugso.ko.html',
+  },
+  {
+    id: 'agoda',
+    label: 'Agoda',
+    en: 'https://www.agoda.com/nakwon-15-20-4/hotel/seoul-kr.html',
+    ko: 'https://www.agoda.com/ko-kr/nakwon-15-20-4/hotel/seoul-kr.html',
+  },
+];
 
 interface NakwonGuidePageProps {
   lang: Lang;
@@ -74,7 +115,6 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
 }) => {
   const [routeFilter, setRouteFilter] = useState<RouteCategory>('all');
   const [copiedTaxi, setCopiedTaxi] = useState(false);
-  const [copiedWifi, setCopiedWifi] = useState(false);
   const [spokenPhrase, setSpokenPhrase] = useState<string | null>(null);
 
   // Guest Concierge Form State
@@ -84,6 +124,9 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
   const [message, setMessage] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [mailtoUrl, setMailtoUrl] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedInquiry, setCopiedInquiry] = useState(false);
 
   const isEn = lang === 'en';
 
@@ -110,17 +153,6 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
     }
   };
 
-  const handleCopyWifi = async () => {
-    try {
-      await navigator.clipboard.writeText('NakwonGuest2026!');
-      setCopiedWifi(true);
-      window.setTimeout(() => setCopiedWifi(false), 2200);
-    } catch {
-      setCopiedWifi(true);
-      window.setTimeout(() => setCopiedWifi(false), 2200);
-    }
-  };
-
   const handleSpeakKorean = (text: string) => {
     setSpokenPhrase(text);
     if ('speechSynthesis' in window) {
@@ -131,6 +163,44 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
       window.speechSynthesis.speak(utter);
     }
     window.setTimeout(() => setSpokenPhrase(null), 1600);
+  };
+
+  const activeTopic = INQUIRY_TOPICS.find((t) => t.value === topic) ?? INQUIRY_TOPICS[0];
+
+  const buildInquirySubject = () =>
+    `[Nakwon House] ${isEn ? activeTopic.en : activeTopic.ko} — ${guestName.trim()}`;
+
+  const buildInquiryBody = () =>
+    [
+      `${isEn ? 'Guest name' : '투숙객 성함'}: ${guestName.trim()}`,
+      `${isEn ? 'Contact' : '연락처'}: ${guestContact.trim()}`,
+      `${isEn ? 'Topic' : '문의 유형'}: ${isEn ? activeTopic.en : activeTopic.ko}`,
+      '',
+      isEn ? 'Message:' : '문의 내용:',
+      message.trim(),
+      '',
+      isEn ? '— Sent from the Nakwon House guest guide' : '— 낙원하우스 게스트 가이드에서 보냄',
+    ].join('\n');
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(HOST_EMAIL);
+    } catch {
+      /* clipboard blocked — the address is still shown on screen */
+    }
+    setCopiedEmail(true);
+    window.setTimeout(() => setCopiedEmail(false), 2200);
+  };
+
+  const handleCopyInquiry = async () => {
+    const text = `To: ${HOST_EMAIL}\nSubject: ${buildInquirySubject()}\n\n${buildInquiryBody()}`;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      /* clipboard blocked — the email address and the note stay on screen */
+    }
+    setCopiedInquiry(true);
+    window.setTimeout(() => setCopiedInquiry(false), 2200);
   };
 
   const handleSubmitConcierge = (e: React.FormEvent) => {
@@ -154,7 +224,17 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
       return;
     }
     setFormError(null);
+    const url = `mailto:${HOST_EMAIL}?subject=${encodeURIComponent(
+      buildInquirySubject(),
+    )}&body=${encodeURIComponent(buildInquiryBody())}`;
+    setMailtoUrl(url);
+    setCopiedInquiry(false);
     setFormSubmitted(true);
+    try {
+      window.location.href = url;
+    } catch {
+      /* no mail handler available — the panel below shows the address to send to */
+    }
   };
 
   return (
@@ -289,6 +369,36 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                     <Play className="w-3.5 h-3.5 text-[#1E5C55] fill-current" />
                     <span>{isEn ? 'Watch Promo Video' : '홍보 영상 보기'}</span>
                   </a>
+                </div>
+
+                {/* Booking channels: Airbnb · Booking.com · Agoda */}
+                <div className="mt-6 rounded-xl border border-[#16191D]/10 bg-white p-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                    <span className="text-xs font-semibold text-[#16191D]">
+                      {isEn ? 'Book Nakwon House' : '낙원하우스 예약하기'}
+                    </span>
+                    <span className="text-[11px] text-[#5A616A]">
+                      {isEn ? 'Open our listing on each platform' : '플랫폼별 숙소 페이지 바로가기'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {BOOKING_PLATFORMS.map((platform) => (
+                      <a
+                        key={platform.id}
+                        href={isEn ? platform.en : platform.ko}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] hover:bg-[#F2EFE9] transition-colors text-center"
+                      >
+                        <span className="block text-xs font-semibold text-[#16191D]">
+                          {platform.label}
+                        </span>
+                        <span className="block text-[10px] text-[#5A616A] mt-0.5">
+                          {isEn ? 'View stay' : '숙소 보기'}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -931,7 +1041,7 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
         {/* SECTION 6: HOUSE HANDBOOK & CONCIERGE INQUIRY FORM */}
         <section id="house-guide" className="py-14 border-t border-[#16191D]/10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            {/* Left: Practical House Rules & Wi-Fi */}
+            {/* Left: Practical House Rules */}
             <div className="lg:col-span-6 space-y-6">
               <div>
                 <p className="text-xs font-medium text-[#1E5C55] mb-2">
@@ -967,25 +1077,29 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                 </a>
               </div>
 
-              <div className="bg-white border border-[#16191D]/10 rounded-xl p-5 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <Wifi className="w-5 h-5 text-[#1E5C55] shrink-0" />
-                  <div>
-                    <div className="text-xs text-[#5A616A]">
-                      {isEn ? 'Guest Wi-Fi Network' : '객실 전용 와이파이'}
-                    </div>
-                    <div className="text-sm font-semibold font-mono-num text-[#16191D]">
-                      Nakwon_House_5G · PW: NakwonGuest2026!
-                    </div>
-                  </div>
+              <div className="bg-white border border-[#16191D]/10 rounded-xl p-5">
+                <div className="text-xs text-[#5A616A]">
+                  {isEn ? 'Book this stay' : '예약 안내'}
                 </div>
-                <button
-                  type="button"
-                  onClick={handleCopyWifi}
-                  className="px-3 py-1.5 rounded-lg border border-[#16191D]/15 text-xs font-medium hover:bg-[#FAF9F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {copiedWifi ? (isEn ? 'Copied' : '복사됨') : isEn ? 'Copy PW' : '비번 복사'}
-                </button>
+                <div className="text-sm font-semibold text-[#16191D]">
+                  {isEn
+                    ? 'Reserve Nakwon House on your favourite platform'
+                    : '에어비앤비·부킹닷컴·아고다에서 예약하실 수 있습니다'}
+                </div>
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {BOOKING_PLATFORMS.map((platform) => (
+                    <a
+                      key={platform.id}
+                      href={isEn ? platform.en : platform.ko}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 rounded-lg border border-[#16191D]/15 text-xs font-medium text-[#16191D] hover:bg-[#FAF9F6] transition-colors inline-flex items-center gap-1.5"
+                    >
+                      <span>{platform.label}</span>
+                      <ExternalLink className="w-3 h-3 opacity-70" />
+                    </a>
+                  ))}
+                </div>
               </div>
 
               <div className="space-y-4 text-sm text-[#3D434A] leading-relaxed">
@@ -1029,28 +1143,73 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                 </p>
 
                 {formSubmitted ? (
-                  <div className="p-6 rounded-xl bg-[#EEF5F3] border border-[#1E5C55]/25 text-center space-y-3">
-                    <Check className="w-8 h-8 text-[#1E5C55] mx-auto" />
-                    <div className="text-base font-semibold text-[#16191D]">
-                      {isEn
-                        ? 'Inquiry Received by Nakwon House'
-                        : '낙원하우스 호스트에게 전달되었습니다'}
+                  <div className="p-5 rounded-xl bg-[#EEF5F3] border border-[#1E5C55]/25 space-y-4">
+                    <div className="text-center space-y-2">
+                      <Mail className="w-8 h-8 text-[#1E5C55] mx-auto" />
+                      <div className="text-base font-semibold text-[#16191D]">
+                        {isEn ? 'Your mail app is opening with the note' : '메일 앱으로 문의가 연결되고 있습니다'}
+                      </div>
+                      <p className="text-xs text-[#4A5058] leading-relaxed">
+                        {isEn
+                          ? `If the mail app does not open, send the same note to ${HOST_EMAIL}.`
+                          : `메일 앱이 열리지 않으면 ${HOST_EMAIL} 으로 같은 내용을 보내주세요.`}
+                      </p>
                     </div>
-                    <p className="text-xs text-[#4A5058]">
-                      {isEn
-                        ? `Thank you, ${guestName}. We will reply via ${guestContact} shortly with local tips.`
-                        : `${guestName}님, 남겨주신 연락처(${guestContact})로 곧 친절히 안내해 드리겠습니다.`}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFormSubmitted(false);
-                        setMessage('');
-                      }}
-                      className="px-4 py-2 rounded-lg bg-[#1E5C55] text-white text-xs font-semibold hover:bg-[#174842] transition-colors cursor-pointer"
-                    >
-                      {isEn ? 'Send Another Note' : '추가 문의 작성하기'}
-                    </button>
+
+                    <div className="rounded-lg bg-white border border-[#16191D]/10 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-[11px] text-[#5A616A]">
+                          {isEn ? 'Host email' : '호스트 이메일'}
+                        </div>
+                        <div className="text-sm font-semibold text-[#16191D] truncate">{HOST_EMAIL}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCopyEmail}
+                        className="px-3 py-1.5 rounded-lg border border-[#16191D]/15 text-xs font-medium hover:bg-[#FAF9F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        {copiedEmail ? (isEn ? 'Copied' : '복사됨') : isEn ? 'Copy' : '주소 복사'}
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCopyInquiry}
+                        className="px-3 py-2 rounded-lg border border-[#16191D]/15 bg-white text-xs font-medium text-[#16191D] hover:bg-[#F2EFE9] transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>
+                          {copiedInquiry
+                            ? isEn
+                              ? 'Note copied'
+                              : '문의 내용 복사됨'
+                            : isEn
+                              ? 'Copy the full note'
+                              : '문의 내용 통째로 복사'}
+                        </span>
+                      </button>
+                      <a
+                        href={mailtoUrl}
+                        className="px-3 py-2 rounded-lg bg-[#1E5C55] text-white text-xs font-semibold hover:bg-[#174842] transition-colors inline-flex items-center justify-center gap-1.5"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        <span>{isEn ? 'Open mail app again' : '메일 앱 다시 열기'}</span>
+                      </a>
+                    </div>
+
+                    <div className="text-center">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormSubmitted(false);
+                          setMessage('');
+                        }}
+                        className="text-xs font-medium text-[#1E5C55] hover:underline cursor-pointer"
+                      >
+                        {isEn ? 'Write another note' : '추가 문의 작성하기'}
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmitConcierge} className="space-y-4">
@@ -1091,15 +1250,11 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                         onChange={(e) => setTopic(e.target.value)}
                         className="w-full px-3.5 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] text-sm text-[#16191D] focus:outline-none focus:border-[#1E5C55]"
                       >
-                        <option value="airport">
-                          {isEn ? 'Airport Bus / Late Check-in' : '공항버스 · 심야 체크인 안내'}
-                        </option>
-                        <option value="dining">
-                          {isEn ? 'Restaurant / Dietary Recommendation' : '식당 추천 · 채식/할랄 문의'}
-                        </option>
-                        <option value="hanbok">
-                          {isEn ? 'Hanbok & Palace Tour Tips' : '한복 대여 · 고궁 투어 문의'}
-                        </option>
+                        {INQUIRY_TOPICS.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {isEn ? option.en : option.ko}
+                          </option>
+                        ))}
                       </select>
                     </div>
 
@@ -1127,8 +1282,24 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                       className="w-full py-3 px-4 rounded-lg bg-[#1E5C55] text-white text-sm font-semibold hover:bg-[#174842] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Send className="w-4 h-4" />
-                      <span>{isEn ? 'Send Host Inquiry' : '호스트에게 문의 보내기'}</span>
+                      <span>{isEn ? 'Open Mail App & Send Inquiry' : '메일 앱으로 문의 보내기'}</span>
                     </button>
+
+                    <p className="text-[11px] text-[#5A616A] text-center leading-relaxed">
+                      {isEn ? (
+                        <>
+                          Opens your mail app with the note filled in to{' '}
+                          <span className="font-medium text-[#3D434A]">{HOST_EMAIL}</span>. No account is
+                          needed here.
+                        </>
+                      ) : (
+                        <>
+                          작성한 내용이{' '}
+                          <span className="font-medium text-[#3D434A]">{HOST_EMAIL}</span> 으로 메일 앱에
+                          채워져 열립니다.
+                        </>
+                      )}
+                    </p>
                   </form>
                 )}
               </div>

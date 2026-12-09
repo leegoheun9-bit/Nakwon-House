@@ -1,3 +1,9 @@
+import guideChangdeokPalace from '../assets/images/guide_changdeok_palace_1794983619785.jpg';
+import guideCheonggyecheonStream from '../assets/images/guide_cheonggyecheon_stream_1795744444882.jpg';
+import guideGyeonguiForestPark from '../assets/images/guide_gyeongui_forest_park_1795743546787.jpg';
+import guideIkseonInsadong from '../assets/images/guide_ikseon_insadong_1794983619655.jpg';
+import guideKoreanDining from '../assets/images/guide_korean_dining_1794983620505.jpg';
+
 export type Lang = 'en' | 'ko';
 
 export type RouteCategory = 'all' | 'walk' | 'morning' | 'food' | 'evening' | 'daytrip';
@@ -47,7 +53,7 @@ export const NEIGHBORHOOD_SPOTS: NeighborhoodSpot[] = [
     titleKo: '경의선 숲길 산책로 & 마포 로컬 카페 거리',
     walkTimeEn: '5 min walk',
     walkTimeKo: '도보 5분 거리',
-    image: '/src/assets/images/guide_gyeongui_forest_park_1795743546787.jpg',
+    image: guideGyeonguiForestPark,
     descriptionEn:
       'Just a 5-minute walk from Nakwon House, this beloved linear park built along a historic railway winds through Mapo with shaded wooden boardwalks, babbling streams, indie bakeries, and cozy neighborhood bistros leading toward Hongdae and Yeonnam-dong.',
     descriptionKo:
@@ -71,7 +77,7 @@ export const NEIGHBORHOOD_SPOTS: NeighborhoodSpot[] = [
     titleKo: '익선동 한옥마을 & 인사동 문화의 거리',
     walkTimeEn: '10–15 min by subway',
     walkTimeKo: '지하철 10~15분 거리',
-    image: '/src/assets/images/guide_ikseon_insadong_1794983619655.jpg',
+    image: guideIkseonInsadong,
     descriptionEn:
       'Just 10–15 minutes by subway from Nakwon House, discover century-old hanok lanes transformed into specialty tea rooms, handmade ceramic studios, and traditional calligraphy workshops along Insadong-gil.',
     descriptionKo:
@@ -95,7 +101,7 @@ export const NEIGHBORHOOD_SPOTS: NeighborhoodSpot[] = [
     titleKo: '종로 노포 맛집 & 광장시장',
     walkTimeEn: '10–15 min by subway',
     walkTimeKo: '지하철 10~15분 거리',
-    image: '/src/assets/images/guide_korean_dining_1794983620505.jpg',
+    image: guideKoreanDining,
     descriptionEn:
       'Reachable in 10–15 minutes by subway—explore Seoul’s classic rice cake alley, cozy stone-pot bibimbap kitchens, and vibrant Gwangjang Market stalls serving crispy bindaetteok and knife-cut noodles.',
     descriptionKo:
@@ -119,7 +125,7 @@ export const NEIGHBORHOOD_SPOTS: NeighborhoodSpot[] = [
     titleKo: '청계천 산책로 & 청계광장 야경',
     walkTimeEn: '10–15 min by subway',
     walkTimeKo: '지하철 10~15분 거리',
-    image: '/src/assets/images/guide_cheonggyecheon_stream_1795744444882.jpg',
+    image: guideCheonggyecheonStream,
     descriptionEn:
       'A serene 11 km restored stream flowing right through downtown Seoul. Hop off at Gwanghwamun Station (Line 5) to enjoy Cheonggye Plaza’s waterfall, stepping stones, illuminated Joseon-era Gwangtonggyo Bridge, and breezy evening walks.',
     descriptionKo:
@@ -143,7 +149,7 @@ export const NEIGHBORHOOD_SPOTS: NeighborhoodSpot[] = [
     titleKo: '창덕궁 · 북촌 한옥마을 · 종묘',
     walkTimeEn: '10–15 min by subway',
     walkTimeKo: '지하철 10~15분 거리',
-    image: '/src/assets/images/guide_changdeok_palace_1794983619785.jpg',
+    image: guideChangdeokPalace,
     descriptionEn:
       'A quick 10–15 minute subway ride takes you straight to Donhwamun-ro for Changdeokgung Palace and its UNESCO Secret Garden, followed by scenic walks into Bukchon Hanok Village.',
     descriptionKo:
