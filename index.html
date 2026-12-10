@@ -19,6 +19,14 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#1E5C55" />
+    <!-- 첫 화면 객실 사진을 번들 해석 전에 먼저 받아 둔다(빈 박스 방지) -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/assets/room/nakwon-room-hero-v1.webp"
+      fetchpriority="high"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

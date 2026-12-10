@@ -27,7 +27,14 @@ import {
 const HOST_EMAIL = 'leegoheun9@gmail.com';
 // FormSubmit(무료 · 계정 불필요)로 실제 메일이 도착하는 문의 폼.
 // 브라우저가 폼을 직접 POST해서 CORS 없이 전송하고, 전송 뒤 _next 주소로 감사 패널과 함께 돌아온다.
-const INQUIRY_ENDPOINT = `https://formsubmit.co/${HOST_EMAIL}`;
+// action에는 메일 주소 대신 FormSubmit이 발급한 익명 문자열을 쓴다(주소 수집·스팸 노출 방지).
+const INQUIRY_ENDPOINT = 'https://formsubmit.co/bbcb68d04537ed6791db2159fdb34d80';
+
+// 첫 화면 객실 사진 — 1MB PNG 대신 20KB WebP로 미리 줄여 두어 느린 회선에서도 빈 박스가 남지 않는다.
+const HERO_ROOM_IMAGE = '/assets/room/nakwon-room-hero-v1.webp';
+// 로딩이 끝나기 전에 깔아 두는 흐린 미리보기(20px, 80바이트).
+const HERO_ROOM_PLACEHOLDER =
+  'data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAACwAwCdASoUAAwAPu1iqU2ppaOiMAgBMB2JYwAAWodRf6IEGW8QAAD+WVPGYHlCiorh+/Ka11c0I7AAAAA=';
 const readSentFlag = (): boolean => {
   if (typeof window === 'undefined') return false;
   return new URLSearchParams(window.location.search).get('sent') === '1';
@@ -83,6 +90,12 @@ interface ResilientImageProps {
   alt: string;
   className?: string;
   fallbackTitle: string;
+  /** 로딩 전에 깔아 둘 흐린 미리보기(data URI) */
+  placeholder?: string;
+  /** 첫 화면처럼 바로 보여야 하는 이미지: 즉시·높은 우선순위로 받는다 */
+  priority?: boolean;
+  width?: number;
+  height?: number;
 }
 
 const ResilientImage: React.FC<ResilientImageProps> = ({
@@ -90,10 +103,15 @@ const ResilientImage: React.FC<ResilientImageProps> = ({
   alt,
   className = '',
   fallbackTitle,
+  placeholder,
+  priority = false,
+  width,
+  height,
 }) => {
-  const [failed, setFailed] = useState(false);
+  // 0 = 첫 시도, 1 = 캐시를 우회한 재시도, 2 = 두 번 실패해 대체 문구 표시.
+  const [attempt, setAttempt] = useState(0);
 
-  if (failed) {
+  if (attempt > 1) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-[#EAE6DD] text-[#16191D] p-6 text-center ${className}`}
@@ -104,13 +122,31 @@ const ResilientImage: React.FC<ResilientImageProps> = ({
     );
   }
 
+  // 일시적인 네트워크 오류로 사진이 비어 보이는 일을 줄이려고 한 번만 다시 받아 본다.
+  const handleError = () => setAttempt((prev) => prev + 1);
+
   return (
     <img
-      src={src}
+      key={attempt}
+      src={attempt === 0 ? src : `${src}${src.includes('?') ? '&' : '?'}retry=${attempt}`}
       alt={alt}
+      width={width}
+      height={height}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
+      decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      onError={handleError}
       className={className}
+      style={
+        placeholder
+          ? {
+              backgroundImage: `url(${placeholder})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }
+          : undefined
+      }
     />
   );
 };
@@ -423,13 +459,17 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
               <div className="h-full rounded-2xl overflow-hidden border border-[#16191D]/10 bg-white flex flex-col">
                 <div className="flex-1 min-h-[280px] lg:min-h-[360px] bg-[#EAE6DD] overflow-hidden">
                   <ResilientImage
-                    src="/assets/aistudio/___1_40b263c5.PNG"
+                    src={HERO_ROOM_IMAGE}
                     alt={
                       isEn
                         ? 'Nakwon House bright cozy guest bedroom with crisp white bedding, warm lighting, and pink tulips'
                         : '따뜻한 간접 조명과 화이트 침구, 핑크 튤립이 놓인 아늑한 낙원하우스 객실'
                     }
                     fallbackTitle="Nakwon House · Mapo Seoul"
+                    placeholder={HERO_ROOM_PLACEHOLDER}
+                    priority
+                    width={973}
+                    height={584}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -1225,7 +1265,7 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                       value={`낙원하우스 문의 — ${guestName.trim()}`}
                       readOnly
                     />
-                    <input type="hidden" name="_captcha" value="false" readOnly />
+                    {/* _captcha를 넣지 않으면 FormSubmit 기본 reCAPTCHA가 켜져 스팸을 막는다. */}
                     <input type="hidden" name="_template" value="table" readOnly />
                     <input
                       type="hidden"
