@@ -184,7 +184,7 @@ export const SuppliesPage: React.FC = () => {
                   <a
                     href={item.link}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="sponsored noopener noreferrer"
                     className="mt-5 inline-flex items-center justify-center gap-1.5 w-full px-4 py-2.5 rounded-lg bg-[#1E5C55] text-white text-[13px] font-semibold hover:bg-[#174842] transition-colors"
                   >
                     쿠팡에서 보기
@@ -267,7 +267,7 @@ export const SuppliesPage: React.FC = () => {
             <a
               href="https://blog.naver.com/leegoheun"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="sponsored noopener noreferrer"
               className="hover:text-[#16191D]"
             >
               호스트 블로그
