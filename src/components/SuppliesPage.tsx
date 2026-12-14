@@ -5,6 +5,10 @@ import {
   Bath,
   Battery,
   Bed,
+  BedDouble,
+  Layers,
+  ScrollText,
+  Trash2,
   Check,
   Droplets,
   Eraser,
@@ -28,6 +32,10 @@ const ICONS: Record<SupplyItem['icon'], React.ComponentType<{ className?: string
   battery: Battery,
   roller: Eraser,
   firstaid: HeartPulse,
+  bedding: BedDouble,
+  pillow: Layers,
+  tissue: ScrollText,
+  trashbag: Trash2,
 };
 
 const won = (value: number) => `${value.toLocaleString('ko-KR')}원`;
@@ -37,12 +45,12 @@ const DISCLOSURE =
 
 export const SuppliesPage: React.FC = () => {
   useEffect(() => {
-    document.title = '낙원하우스 호스트 비품 8선 · 게스트하우스 필수템 | Nakwon House';
+    document.title = '낙원하우스 호스트 비품 12선 · 게스트하우스 필수템 | Nakwon House';
     const desc = document.querySelector('meta[name="description"]');
     if (desc) {
       desc.setAttribute(
         'content',
-        '서울 마포 게스트하우스 낙원하우스를 운영하며 다시 사게 되는 호스트 필수 비품 8가지 — 수건, 리필 어메니티, 슬리퍼, 방수 커버, 디퓨저, 건전지, 테이프클리너, 구급함.',
+        '서울 마포 게스트하우스 낙원하우스를 운영하며 다시 사게 되는 호스트 필수 비품 12가지 — 수건, 리필 어메니티, 슬리퍼, 방수 커버, 디퓨저, 건전지, 테이프클리너, 구급함, 침구, 베개, 휴지, 쓰레기봉투.',
       );
     }
   }, []);
@@ -82,7 +90,7 @@ export const SuppliesPage: React.FC = () => {
             <div className="lg:col-span-8">
               <h1 className="font-display text-3xl md:text-4xl lg:text-[42px] font-bold leading-[1.25] tracking-tight">
                 게스트하우스 운영 3년,
-                <br className="hidden md:block" /> 다시 사도 똑같이 사는 비품 8가지
+                <br className="hidden md:block" /> 다시 사도 똑같이 사는 비품 12가지
               </h1>
               <p className="mt-5 text-[15px] leading-[1.85] text-[#4A5058] max-w-[62ch]">
                 마포에서 게스트하우스 <strong className="font-semibold text-[#16191D]">낙원하우스</strong>를
@@ -98,7 +106,7 @@ export const SuppliesPage: React.FC = () => {
                     Items
                   </dt>
                   <dd className="font-display text-2xl font-bold mt-1">
-                    8<span className="text-sm font-medium text-[#5A616A] ml-1">종</span>
+                    12<span className="text-sm font-medium text-[#5A616A] ml-1">종</span>
                   </dd>
                 </div>
                 <div className="bg-[#F2EFE9] px-4 py-4">
@@ -124,7 +132,7 @@ export const SuppliesPage: React.FC = () => {
         <section className="py-12">
           <div className="flex flex-wrap items-baseline justify-between gap-3 mb-8">
             <h2 className="font-display text-xl md:text-2xl font-bold tracking-tight">
-              호스트 체크리스트 · 8종
+              호스트 체크리스트 · 12종
             </h2>
             <p className="text-[11px] font-mono uppercase tracking-wider text-[#5A616A]">
               2026.12 기준 · Prices may change
@@ -156,9 +164,15 @@ export const SuppliesPage: React.FC = () => {
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="font-display text-lg font-bold font-mono-num">
-                      {won(item.price)}
-                    </span>
+                    {item.price ? (
+                      <span className="font-display text-lg font-bold font-mono-num">
+                        {won(item.price)}
+                      </span>
+                    ) : (
+                      <span className="text-sm font-semibold text-[#5A616A]">
+                        쿠팡에서 가격 확인
+                      </span>
+                    )}
                     {item.originPrice && (
                       <span className="text-xs text-[#5A616A] line-through font-mono-num">
                         {won(item.originPrice)}
