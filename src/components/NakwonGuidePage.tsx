@@ -87,7 +87,8 @@ const BOOKING_PLATFORMS = [
   },
 ];
 
-const STAYGUIDE_URL = 'https://stayguide-amber.vercel.app/#/sample';
+const STAYGUIDE_URL = 'https://stayguide-amber.vercel.app/#/create';
+const STAYGUIDE_DEMO_URL = 'https://stayguide-amber.vercel.app/#/sample';
 const INSTAGRAM_URL = 'https://www.instagram.com/seoul.nakwonhouse/';
 const WEHOME_URL = 'https://www.wehome.me/rooms/2014152';
 const STAY_ADDRESS_KO = '서울특별시 마포구 백범로17길 47-6 1층';
@@ -495,11 +496,11 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                   </div>
                   <a href={STAYGUIDE_URL} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#1E5C55] text-white text-sm font-semibold hover:bg-[#174842] transition-colors">
                     <QrCode className="w-4 h-4" />
-                    <span>{isEn ? 'Guest Guide QR · Multilingual StayGuide' : '게스트 가이드 QR · 다국어 StayGuide'}</span>
+                    <span>{isEn ? 'For hosts: multilingual guest guide QR' : '호스트용 다국어 게스트 가이드 QR 만들기'}</span>
                     <ExternalLink className="w-3.5 h-3.5 opacity-85" />
                   </a>
                   <p className="mt-2 text-[11px] leading-relaxed text-[#5A616A] text-center">
-                    {isEn ? 'Check-in, Wi-Fi, house rules, airport bus and local tips in your language.' : '체크인·와이파이·하우스 룰·공항버스·맛집 안내를 여러 언어로 확인하세요.'}
+                    {isEn ? 'StayGuide helps hosts turn check-in, Wi-Fi, house rules and local tips into a multilingual QR guide for guests.' : 'StayGuide로 체크인·와이파이·하우스 룰·맛집 안내를 외국인 게스트용 다국어 QR 가이드로 만들 수 있어요.'}
                   </p>
                 </div>
               </div>
@@ -650,7 +651,10 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
               </div>
               <p className="text-[11px] text-[#5A616A] leading-relaxed mt-3">{isEn ? 'Platform ratings checked in December 2026; see each listing for the latest reviews.' : '2026년 12월 확인한 플랫폼 평점입니다. 최신 후기는 각 예약 페이지에서 확인해 주세요.'}</p>
               <a href={STAYGUIDE_URL} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#1E5C55] text-white text-sm font-semibold hover:bg-[#174842]">
-                <QrCode className="w-4 h-4" />{isEn ? 'Open Guest Guide QR' : '게스트 가이드 QR 열기'}
+                <QrCode className="w-4 h-4" />{isEn ? 'Create a host guest-guide QR' : '호스트용 게스트 가이드 QR 만들기'}
+              </a>
+              <a href={STAYGUIDE_DEMO_URL} target="_blank" rel="noopener noreferrer" className="mt-2 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#1E5C55] hover:underline">
+                {isEn ? 'See the Nakwon House demo guide' : '낙원하우스 데모 가이드 보기'}<ExternalLink className="w-3 h-3" />
               </a>
             </div>
           </div>
@@ -1591,7 +1595,7 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
               {isEn ? 'Transit' : '오시는 길'}
             </a>
             <a href={STAYGUIDE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#16191D]">
-              {isEn ? 'Guest Guide QR' : '게스트 가이드 QR'}
+              {isEn ? 'StayGuide for Hosts' : '호스트용 StayGuide'}
             </a>
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#16191D]">
               Instagram
