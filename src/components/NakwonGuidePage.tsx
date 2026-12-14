@@ -14,6 +14,14 @@ import {
   Send,
   Train,
   Volume2,
+  QrCode,
+  Star,
+  Car,
+  PawPrint,
+  Wifi,
+  BedDouble,
+  Users,
+  Clock,
 } from 'lucide-react';
 import { HERITAGE_SITES } from '../data/heritageSites';
 import {
@@ -77,6 +85,17 @@ const BOOKING_PLATFORMS = [
     en: 'https://www.agoda.com/nakwon-15-20-4/hotel/seoul-kr.html',
     ko: 'https://www.agoda.com/ko-kr/nakwon-15-20-4/hotel/seoul-kr.html',
   },
+];
+
+const STAYGUIDE_URL = 'https://stayguide-amber.vercel.app/#/sample';
+const INSTAGRAM_URL = 'https://www.instagram.com/seoul.nakwonhouse/';
+const WEHOME_URL = 'https://www.wehome.me/rooms/2014152';
+const STAY_ADDRESS_KO = '서울특별시 마포구 백범로17길 47-6 1층';
+const STAY_ADDRESS_EN = '1F, 47-6 Baekbeom-ro 17-gil, Mapo-gu, Seoul';
+const MAP_LINKS = [
+  { label: 'Google Maps', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(STAY_ADDRESS_EN) },
+  { label: 'Naver Map', href: 'https://map.naver.com/p/search/' + encodeURIComponent(STAY_ADDRESS_KO) },
+  { label: 'Kakao Map', href: 'https://map.kakao.com/?q=' + encodeURIComponent(STAY_ADDRESS_KO) },
 ];
 
 interface NakwonGuidePageProps {
@@ -180,7 +199,7 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
       : WALKING_ROUTES.filter((r) => r.category === routeFilter);
 
   const taxiAddress =
-    '서울특별시 마포구 대흥역 1·2번 출구 인근 (공덕역 1정거장 · 낙원하우스)';
+    STAY_ADDRESS_KO + ' (지하철 6호선 대흥역 도보 4분 · 낙원하우스)';
 
   const airbnbPhotoTourUrl = isEn
     ? 'https://www.airbnb.com/rooms/700154148870481690?modal=PHOTO_TOUR_SCROLLABLE'
@@ -305,6 +324,12 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
           {/* Zone 2: 5 concise single-line nav links */}
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#4A5058]">
             <a
+              href="#stay"
+              className="hover:text-[#16191D] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              {isEn ? 'The Stay' : '숙소 정보'}
+            </a>
+            <a
               href="#neighborhood"
               className="hover:text-[#16191D] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
@@ -405,6 +430,17 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                     : '서울 중심 마포에 자리한 낙원하우스입니다. 경의선숲길 산책로와 로컬 맛집, 홍대·여의도 접근성까지 모두 갖춘 도심 속 최적의 숙소 위치입니다. 체크인 안내부터 공항버스, 서울 주요 명소 코스, 3D 한국 문화유산 체험까지 한눈에 확인하세요.'}
                 </p>
 
+                <div className="mt-6 flex flex-wrap gap-2" aria-label={isEn ? 'Stay highlights' : '숙소 핵심 정보'}>
+                  {[
+                    isEn ? '4-min walk to Daeheung Station' : '대흥역 도보 4분',
+                    isEn ? '2 bedrooms' : '침실 2개',
+                    isEn ? 'Sleeps up to 5' : '최대 5명',
+                    isEn ? 'Check-in 16:00 · Check-out 11:00' : '체크인 16:00 · 체크아웃 11:00',
+                  ].map((fact) => (
+                    <span key={fact} className="px-3 py-1.5 rounded-full bg-[#EEF5F3] border border-[#1E5C55]/20 text-xs font-semibold text-[#174842]">{fact}</span>
+                  ))}
+                </div>
+
                 <div className="mt-8 flex flex-wrap items-center gap-4">
                   <a
                     href="#routes"
@@ -433,7 +469,7 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                       {isEn ? 'Open our listing on each platform' : '플랫폼별 숙소 페이지 바로가기'}
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className={`grid gap-2 ${isEn ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-4"}`}>
                     {BOOKING_PLATFORMS.map((platform) => (
                       <a
                         key={platform.id}
@@ -450,7 +486,21 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                         </span>
                       </a>
                     ))}
+                    {!isEn && (
+                      <a href={WEHOME_URL} target="_blank" rel="noopener noreferrer" className="px-2 py-2.5 rounded-lg border border-[#16191D]/15 bg-[#FAF9F6] hover:bg-[#F2EFE9] transition-colors text-center">
+                        <span className="block text-xs font-semibold text-[#16191D]">Wehome</span>
+                        <span className="block text-[10px] text-[#5A616A] mt-0.5">내국인 예약</span>
+                      </a>
+                    )}
                   </div>
+                  <a href={STAYGUIDE_URL} target="_blank" rel="noopener noreferrer" className="mt-3 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#1E5C55] text-white text-sm font-semibold hover:bg-[#174842] transition-colors">
+                    <QrCode className="w-4 h-4" />
+                    <span>{isEn ? 'Guest Guide QR · Multilingual StayGuide' : '게스트 가이드 QR · 다국어 StayGuide'}</span>
+                    <ExternalLink className="w-3.5 h-3.5 opacity-85" />
+                  </a>
+                  <p className="mt-2 text-[11px] leading-relaxed text-[#5A616A] text-center">
+                    {isEn ? 'Check-in, Wi-Fi, house rules, airport bus and local tips in your language.' : '체크인·와이파이·하우스 룰·공항버스·맛집 안내를 여러 언어로 확인하세요.'}
+                  </p>
                 </div>
               </div>
             </div>
@@ -514,7 +564,7 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                 {isEn ? 'Nearest Subway' : '가장 가까운 지하철'}
               </div>
               <div className="mt-1 text-base font-semibold text-[#16191D]">
-                {isEn ? 'Daeheung Stn · Line 6 Exits 1–2' : '대흥역 · 6호선 1·2번 출구'}
+                {isEn ? 'Daeheung Stn · 4-min walk' : '대흥역 · 도보 4분'}
               </div>
             </div>
             <div className="bg-white border border-[#16191D]/10 rounded-xl p-4">
@@ -532,6 +582,76 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
               <div className="mt-1 text-base font-semibold font-mono-num text-[#1E5C55]">
                 1330 (24/7 EN/JP/ZH)
               </div>
+            </div>
+          </div>
+        </section>
+
+
+        {/* SECTION 1.25: STAY FACTS, AMENITIES, MAP, REVIEWS */}
+        <section id="stay" className="py-14 border-t border-[#16191D]/10">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-xs font-medium text-[#1E5C55] mb-2">{isEn ? 'The Stay' : '숙소 정보'}</p>
+              <h2 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-[#16191D]">
+                {isEn ? 'A quiet 2-bedroom home for up to 5, 4 minutes from Daeheung Station.' : '대흥역 도보 4분, 최대 5명이 머무는 조용한 침실 2개 숙소.'}
+              </h2>
+            </div>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#1E5C55] hover:underline inline-flex items-center gap-1.5">
+              Instagram @seoul.nakwonhouse <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {[
+              { icon: MapPin, label: isEn ? 'Station' : '지하철', value: isEn ? 'Daeheung · 4-min walk' : '대흥역 · 도보 4분' },
+              { icon: BedDouble, label: isEn ? 'Bedrooms / Bath' : '침실 / 욕실', value: isEn ? '2 bedrooms · 1 bath' : '침실 2개 · 욕실 1개' },
+              { icon: Users, label: isEn ? 'Guests' : '숙박 인원', value: isEn ? 'Up to 5 guests' : '최대 5명' },
+              { icon: Clock, label: isEn ? 'Check-in / out' : '체크인 / 체크아웃', value: '16:00 / 11:00' },
+            ].map(({ icon: Icon, label, value }) => (
+              <div key={label} className="bg-white border border-[#16191D]/10 rounded-xl p-4">
+                <Icon className="w-5 h-5 text-[#1E5C55] mb-3" />
+                <div className="text-xs text-[#5A616A]">{label}</div>
+                <div className="mt-1 text-sm font-semibold text-[#16191D]">{value}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="bg-white border border-[#16191D]/10 rounded-xl p-5">
+              <div className="flex items-center gap-2 font-semibold text-[#16191D] mb-3"><Wifi className="w-4 h-4 text-[#1E5C55]" />{isEn ? 'Amenities' : '편의시설'}</div>
+              <ul className="text-sm text-[#4A5058] leading-relaxed space-y-1.5">
+                {(isEn
+                  ? ['Entire home: living room, kitchen and dining space', 'Fast Wi-Fi, air conditioning and Ondol floor heating', 'Washer, equipped kitchen, microwave and coffee maker', 'Beam projector / Netflix, hair dryer, towels and bidet']
+                  : ['집 전체 사용: 거실·주방·식사 공간', '빠른 와이파이, 에어컨, 온돌 난방', '세탁기, 조리 가능한 주방, 전자레인지, 커피메이커', '빔프로젝터·넷플릭스, 드라이어, 수건, 비데']
+                ).map((item) => <li key={item}>· {item}</li>)}
+              </ul>
+            </div>
+
+            <div className="bg-white border border-[#16191D]/10 rounded-xl p-5">
+              <div className="flex items-center gap-2 font-semibold text-[#16191D] mb-3"><MapPin className="w-4 h-4 text-[#1E5C55]" />{isEn ? 'Address & Maps' : '주소와 지도'}</div>
+              <p className="text-sm font-semibold text-[#16191D]">{isEn ? STAY_ADDRESS_EN : STAY_ADDRESS_KO}</p>
+              <p className="text-xs text-[#5A616A] mt-1">{isEn ? STAY_ADDRESS_KO : STAY_ADDRESS_EN}</p>
+              <div className="flex flex-wrap gap-2 mt-4">
+                {MAP_LINKS.map((map) => (
+                  <a key={map.label} href={map.href} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg border border-[#16191D]/15 text-xs font-medium hover:bg-[#FAF9F6] inline-flex items-center gap-1.5">
+                    {map.label}<ExternalLink className="w-3 h-3 opacity-70" />
+                  </a>
+                ))}
+              </div>
+              <p className="text-xs text-[#4A5058] leading-relaxed mt-4 flex gap-2"><Car className="w-4 h-4 shrink-0 text-[#1E5C55]" />{isEn ? 'No on-site parking. Please use a nearby paid public car park and ask the host for the closest option.' : '숙소 전용 주차장은 없습니다. 인근 유료 공영주차장을 이용해 주시고, 가장 가까운 곳은 호스트에게 문의해 주세요.'}</p>
+              <p className="text-xs text-[#4A5058] leading-relaxed mt-3 flex gap-2"><PawPrint className="w-4 h-4 shrink-0 text-[#1E5C55]" />{isEn ? 'Travelling with a pet? Please ask the host before booking so we can confirm the current policy for your stay.' : '반려동물 동반은 예약 전에 호스트에게 먼저 문의해 주세요. 숙박 일정에 맞는 현재 정책을 확인해 드립니다.'}</p>
+            </div>
+
+            <div className="bg-[#EEF5F3] border border-[#1E5C55]/20 rounded-xl p-5">
+              <div className="flex items-center gap-2 font-semibold text-[#16191D] mb-3"><Star className="w-4 h-4 text-[#1E5C55]" />{isEn ? 'Guest Ratings' : '게스트 평점'}</div>
+              <div className="space-y-3 text-sm">
+                <div className="flex items-baseline justify-between gap-3"><span>Wehome</span><strong className="text-lg">4.86 <span className="text-xs font-medium text-[#5A616A]">/ 5 · 43 {isEn ? 'reviews' : '개 후기'}</span></strong></div>
+                <div className="flex items-baseline justify-between gap-3"><span>Booking.com</span><strong className="text-lg">9.4 <span className="text-xs font-medium text-[#5A616A]">/ 10 · 12 {isEn ? 'reviews' : '개 후기'}</span></strong></div>
+              </div>
+              <p className="text-[11px] text-[#5A616A] leading-relaxed mt-3">{isEn ? 'Platform ratings checked in December 2026; see each listing for the latest reviews.' : '2026년 12월 확인한 플랫폼 평점입니다. 최신 후기는 각 예약 페이지에서 확인해 주세요.'}</p>
+              <a href={STAYGUIDE_URL} target="_blank" rel="noopener noreferrer" className="mt-4 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#1E5C55] text-white text-sm font-semibold hover:bg-[#174842]">
+                <QrCode className="w-4 h-4" />{isEn ? 'Open Guest Guide QR' : '게스트 가이드 QR 열기'}
+              </a>
             </div>
           </div>
         </section>
@@ -1007,7 +1127,7 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                   </button>
                 </div>
                 <p className="text-sm font-semibold text-[#16191D] leading-snug">
-                  “기사님, 마포구 지하철 6호선 대흥역 1·2번 출구 인근으로 가주세요.”
+                  “기사님, 마포구 백범로17길 47-6 낙원하우스로 가주세요.”
                 </p>
                 <p className="text-xs text-[#5A616A] mt-1">{taxiAddress}</p>
               </div>
@@ -1140,7 +1260,7 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                 <div className="text-sm font-semibold text-[#16191D]">
                   {isEn
                     ? 'Reserve Nakwon House on your favourite platform'
-                    : '에어비앤비·부킹닷컴·아고다에서 예약하실 수 있습니다'}
+                    : '에어비앤비·부킹닷컴·아고다·위홈에서 예약하실 수 있습니다'}
                 </div>
                 <div className="flex flex-wrap gap-2 mt-3">
                   {BOOKING_PLATFORMS.map((platform) => (
@@ -1155,6 +1275,7 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
                       <ExternalLink className="w-3 h-3 opacity-70" />
                     </a>
                   ))}
+                  {!isEn && <a href={WEHOME_URL} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg border border-[#16191D]/15 text-xs font-medium text-[#16191D] hover:bg-[#FAF9F6] inline-flex items-center gap-1.5">Wehome<ExternalLink className="w-3 h-3 opacity-70" /></a>}
                 </div>
               </div>
 
@@ -1455,7 +1576,7 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
               {isEn ? 'Nakwon House · 낙원하우스' : '낙원하우스 · Nakwon House'}
             </div>
             <p className="text-xs text-[#5A616A] mt-1">
-              Central Mapo, Seoul · Korea Travel Hotline 1330
+              {isEn ? STAY_ADDRESS_EN : STAY_ADDRESS_KO} · Korea Travel Hotline 1330
             </p>
           </div>
 
@@ -1468,6 +1589,12 @@ export const NakwonGuidePage: React.FC<NakwonGuidePageProps> = ({
             </a>
             <a href="#transit" className="hover:text-[#16191D]">
               {isEn ? 'Transit' : '오시는 길'}
+            </a>
+            <a href={STAYGUIDE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#16191D]">
+              {isEn ? 'Guest Guide QR' : '게스트 가이드 QR'}
+            </a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#16191D]">
+              Instagram
             </a>
             <a href="/supplies" className="hover:text-[#16191D]">
               {isEn ? 'Host Supplies' : '호스트 비품'}
