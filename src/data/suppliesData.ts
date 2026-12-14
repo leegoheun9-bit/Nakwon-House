@@ -7,7 +7,7 @@ export interface SupplyItem {
   categoryEn: string;
   titleKo: string;
   titleEn: string;
-  price: number;
+  price?: number;
   originPrice?: number;
   discountRate?: number;
   unitKo: string;
@@ -23,7 +23,11 @@ export interface SupplyItem {
     | 'scent'
     | 'battery'
     | 'roller'
-    | 'firstaid';
+    | 'firstaid'
+    | 'bedding'
+    | 'pillow'
+    | 'tissue'
+    | 'trashbag';
 }
 
 /** 2026-12-09 쿠팡 파트너스에서 발급한 단축 링크·표시가 기준. 가격은 수시로 바뀐다. */
@@ -182,9 +186,65 @@ export const SUPPLY_ITEMS: SupplyItem[] = [
     link: 'https://link.coupang.com/a/jljMZJGiTQ',
     icon: 'firstaid',
   },
+  {
+    id: 'bedding',
+    no: '09',
+    categoryKo: '침구 · 타월',
+    categoryEn: 'Bedding & Towels',
+    titleKo: '호텔 침구 세트',
+    titleEn: 'Hotel Bedding Set',
+    unitKo: '침구 세트',
+    whyKo: '침구는 게스트가 가장 오래 닿는 물건이라 후기에 바로 반영됩니다. 침대마다 여유 세트를 두면 당일 턴오버가 쉬워집니다.',
+    whyEn: 'Bedding is what guests touch longest, so it shows up in reviews. A spare set per bed makes same-day turnovers easy.',
+    tipKo: '침대당 3세트(사용 중·세탁 중·여유)를 기준으로 돌리면 얼룩 사고에도 당황하지 않습니다.',
+    link: 'https://link.coupang.com/a/jsRe8uXrPw',
+    icon: 'bedding',
+  },
+  {
+    id: 'pillow',
+    no: '10',
+    categoryKo: '침구 · 타월',
+    categoryEn: 'Bedding & Towels',
+    titleKo: '호텔 베개',
+    titleEn: 'Hotel Pillow',
+    unitKo: '베개',
+    whyKo: '베개 높이가 안 맞으면 잠을 설쳤다는 후기가 남습니다. 단단한 것과 부드러운 것을 함께 두면 취향을 맞추기 쉽습니다.',
+    whyEn: 'The wrong pillow height becomes a sleepless-night review. Offering firm and soft options covers most preferences.',
+    tipKo: '1인 2개 기준으로 준비하고, 베개 커버는 침구와 같은 주기로 세탁하세요.',
+    link: 'https://link.coupang.com/a/jsRjG1vQCO',
+    icon: 'pillow',
+  },
+  {
+    id: 'tissue',
+    no: '11',
+    categoryKo: '욕실 소모품',
+    categoryEn: 'Bathroom Supplies',
+    titleKo: '휴지 대용량',
+    titleEn: 'Bulk Toilet Paper',
+    unitKo: '대용량',
+    whyKo: '휴지는 떨어지면 바로 불편해지는 소모품입니다. 대용량으로 사 두면 재고 걱정이 줄고 단가도 낮아집니다.',
+    whyEn: 'Running out of toilet paper is an instant complaint. Buying in bulk lowers unit cost and stock worries.',
+    tipKo: '욕실마다 예비 2롤을 두고, 청소 점검 때 남은 양을 확인하세요.',
+    link: 'https://link.coupang.com/a/jsRoMFaTeK',
+    icon: 'tissue',
+  },
+  {
+    id: 'trashbag',
+    no: '12',
+    categoryKo: '청소 도구',
+    categoryEn: 'Cleaning Tools',
+    titleKo: '쓰레기봉투 대용량',
+    titleEn: 'Bulk Trash Bags',
+    unitKo: '대용량',
+    whyKo: '퇴실 청소마다 쓰는 소모품이라 대용량 구매가 기본입니다. 규격이 맞으면 봉투가 찢어지는 일이 줄어듭니다.',
+    whyEn: 'Used at every checkout clean, so bulk buying is standard. The right size means fewer torn bags.',
+    tipKo: '쓰레기통 규격에 맞는 크기를 고르고, 객실마다 예비 봉투를 넣어 두세요.',
+    link: 'https://link.coupang.com/a/jsRrazx3NA',
+    icon: 'trashbag',
+  },
 ];
 
-export const SUPPLY_TOTAL = SUPPLY_ITEMS.reduce((sum, item) => sum + item.price, 0);
+export const SUPPLY_TOTAL = SUPPLY_ITEMS.reduce((sum, item) => sum + (item.price ?? 0), 0);
 
 export const SUPPLY_CHECKLIST = [
   {
